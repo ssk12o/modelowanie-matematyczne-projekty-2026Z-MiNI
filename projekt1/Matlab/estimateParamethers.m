@@ -10,7 +10,7 @@ function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_p
         fit_parameter = 0.85;
     end
 
-    rm = readmatrix("car_" + numer + ".csv");
+    rm = readmatrix("../Dane/car_" + numer + ".csv");
     t_org = rm(:,1);
     s_follower_org = rm(:, 2);
     s_leader_org   = rm(:, 3);
@@ -32,6 +32,7 @@ function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_p
     min_err = inf;
 
     for k = 1:size(starts, 1)
+        fprintf("estimating %i\n", k);
         [p_opt, err] = fminsearch(error_func, starts(k, :), opts);
         if err < min_err
             min_err = err;
@@ -44,7 +45,7 @@ function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_p
     lambda = best_p(3);
     gamma = best_p(4);
 
-    fprintf('car_%s -> tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f | błąð=%.4f m\n', numer, tau, mi, lambda, gamma, min_err);
+    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m\n', numer, tau, mi, lambda, gamma, min_err);
 end
 
 function err = guarded_errorro(p, s_f, s_l, t_org, h, fit_parameter, tau_max)
