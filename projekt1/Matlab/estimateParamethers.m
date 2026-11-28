@@ -1,4 +1,4 @@
-function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_parameter)
+function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_parameter)
 % funkcja otwiera car_XX.csv i estymuje parametry
 % (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal
 % opcjonalnie można wrzucić h i fit_parameter do splinea wygładzania

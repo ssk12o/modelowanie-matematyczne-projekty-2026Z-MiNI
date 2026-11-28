@@ -1,6 +1,8 @@
 function [aF] = calculateAf(xl, vl, xf, vf, tidx, tauidx, gamma, mi, lambda)
 % funkcja oblicza przspieszenie na podstawie tablic predkosci i położeniń, 
-    aF = gamma .* vf(tidx).^(mi) .* ...
-        (vl(tidx - tauidx) - vf(tidx - tauidx)) ./ ...
-        (  xl(tidx - tauidx) - xf(tidx - tauidx)  ).^(lambda);
+    vf_now = max(vf(tidx), 0);
+    dx_del = max(xl(tidx - tauidx) - xf(tidx - tauidx), 0.01);
+    dv_del = vl(tidx - tauidx) - vf(tidx - tauidx);
+
+    aF = gamma .* (vf_now .^ mi) .* dv_del ./ (dx_del .^ lambda);
 end
