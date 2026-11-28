@@ -1,4 +1,6 @@
 function [tvec, xf_sim, vf_sim, xf_meas] = simulateFollower(s_follower_org, s_leader_org, t_org, tau, mi, lambda, gamma, h, fit_parameter)
+    % funkcja oblicza zachowanie followera (x i v) na podstawie dostarczonych danych.
+    % dodatkowo zwraca xf_meas meas aby usprawnić obliczenia
 
     if nargin < 8 
         h= 0.01; 
@@ -30,21 +32,4 @@ function [tvec, xf_sim, vf_sim, xf_meas] = simulateFollower(s_follower_org, s_le
 
     xf_sim = y_sol(1, :)';
     vf_sim = y_sol(2, :)';
-
-    % figure;
-    % subplot(2, 1, 1); hold on; grid on;
-    % plot(tvec, xl, 'g-', 'LineWidth', 1.2);
-    % plot(tvec, xf_meas, 'b--', 'LineWidth', 1.2);
-    % plot(tvec, xf_sim, 'r-', 'LineWidth', 1.5);
-    % xlabel('Czas [s]'); ylabel('Położenie [m]');
-    % title(sprintf('Położenie (RMSE_x = %.2f m)', rmse_x));
-    % legend('Leader (pomiar)', 'Follower (pomiar)', 'Follower (Euler)', 'Location', 'best');
-    %
-    % subplot(2, 1, 2); hold on; grid on;
-    % plot(tvec, vl, 'g-', 'LineWidth', 1.2);
-    % plot(tvec, vf_meas, 'b--', 'LineWidth', 1.2);
-    % plot(tvec, vf_sim, 'r-', 'LineWidth', 1.5);
-    % xlabel('Czas [s]'); ylabel('Prędkość [m/s]');
-    % title(sprintf('\\tau=%.2f, \\mu=%.2f, \\lambda=%.2f, \\gamma=%.2f', tau, mi, lambda, gamma));
-    % legend('Leader (pomiar)', 'Follower (pomiar)', 'Follower (Euler)', 'Location', 'best');
 end

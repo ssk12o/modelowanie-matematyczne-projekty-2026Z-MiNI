@@ -1,4 +1,6 @@
 function [error_val] = getSimulationErrorVal(s_follower_org, s_leader_org, t_org, tau, mi, lambda, gamma, h, fit_parameter)
+    % funkcja zwraca wielkość błędu średniokwadratowego dla symulacji o podanych parametrach
+
     if nargin < 8 
         h = 0.01; 
     end

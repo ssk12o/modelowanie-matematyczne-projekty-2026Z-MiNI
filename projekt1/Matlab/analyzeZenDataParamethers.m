@@ -1,4 +1,6 @@
 function [] = analyzeZenDataParamethers()
+    % funkcja będzie służyć do analizy danych parametrów z pakietu zen
+
     % ilosc aut
     n = 32;
     gamma = zeros(n, 1);

@@ -1,6 +1,8 @@
 function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_parameter)
 % funkcja otwiera car_XX.csv i estymuje parametry
-% (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal.
+% (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal
+% opcjonalnie można wrzucić h i fit_parameter do splinea wygładzania
+
     if nargin < 1 
         numer = "04"; 
     end
@@ -45,6 +47,7 @@ function [tau, mi, lambda, gamma, min_err] = estimateParamethers(numer, h, fit_p
     lambda = best_p(3);
     gamma = best_p(4);
 
+    % TODO: zakomentować to potem
     fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m\n', numer, tau, mi, lambda, gamma, min_err);
 end
 
