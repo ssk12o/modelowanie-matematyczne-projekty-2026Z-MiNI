@@ -1,0 +1,31 @@
+function [] = showSpeedsParam()
+clc; close all; clearvars;
+
+car = "04";
+
+fprintf("pokazuje wartości bez spline");
+plotSpeeds(car, false);
+input("");
+
+fprintf("pokazuje wartości z spline");
+
+
+fprintf("auto:");
+plotSpeeds("04", true)
+input("")
+
+fprintf("0.9");
+plotSpeeds("04", true, 0.9)
+input("")
+
+fprintf("0.3:");
+plotSpeeds("04", true, 0.3)
+input("")
+
+fprintf("0.1:");
+plotSpeeds("04", true, 0.1)
+input("")
+
+fprintf("0.01:");
+plotSpeeds("04", true, 0.01)
+input("")
