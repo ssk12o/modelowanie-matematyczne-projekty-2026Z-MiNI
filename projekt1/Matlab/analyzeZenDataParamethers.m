@@ -14,8 +14,29 @@ function [] = analyzeZenDataParamethers()
         [gamma(k), mu(k), lambda(k), tau(k), error_val(k)] = estimateParamethers(nrAuta);
     end
 
-    srednie = [mean(gamma); mean(mu); mean(lambda); mean(tau)];
-    mediany = [median(gamma); median(mu); median(lambda); median(tau)];
+    ok = error_val < 1e2;
+    fprintf('Dobre wyniki dla: %d z %d\n', sum(ok), n);
 
-    % no i generalnie trzeba coś z tym zrobić
+    P = [gamma(ok), mu(ok), lambda(ok), tau(ok)];
+    nazwy = ["gamma", "mu", "lambda", "tau"];
+
+    fprintf('%8s | %8s | %8s | %8s | %8s | %8s | %8s | %8s \n', '/', 'Mediana', 'Średnia', 'Q25', 'Q75', 'Odchy', 'Min', 'Max');
+
+    for j = 1:4
+        col = P(:, j);
+        q1 = kwantyl(col, 0.25);
+        q3 = kwantyl(col, 0.75);
+        fprintf('%-8s | %8.3f | %8.3f | %8.3f | %8.3f | %8.3f | %8.3f | %8.3f\n', ...
+                nazwy(j), median(col), mean(col), q1, q3, std(col), min(col), max(col));
+    end
+
+    fprintf('\nBłd: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)))
+end
+
+function q = kwantyl(x, p)
+    xs = sort(x(:));
+    pos = 1 + (numel(xs) - 1) * p;
+    i0 = floor(pos);
+    i1 = ceil(pos);
+    q = xs(i0) + (pos - i0) * (xs(i1) - xs(i0));
 end
