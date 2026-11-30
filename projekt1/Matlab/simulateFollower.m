@@ -18,5 +18,4 @@ function [tvec, xf_sim, vf_sim, xf_meas] = simulateFollower(s_follower_org, s_le
     [~, xl, vl]           = getSmoothedSV(t_org, s_leader_org,   tvec, fit_parameter);
 
     [xf_sim, vf_sim] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau, mi, lambda, gamma, h);
-
 end
