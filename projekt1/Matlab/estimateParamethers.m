@@ -1,35 +1,42 @@
 function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_parameter)
-% funkcja otwiera car_XX.csv i estymuje parametry
-% (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal
-% opcjonalnie można wrzucić h i fit_parameter do splinea wygładzania
+    % funkcja otwiera car_XX.csv i estymuje parametry
+    % (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal
+    % opcjonalnie można wrzucić h i fit_parameter do splinea wygładzania
+    tic;
 
-    if nargin < 1 
-        numer = "04"; 
+    if nargin < 1
+        numer = "04";
     end
-    if nargin < 2 
-        h = 0.01; end
-    if nargin < 3 
-        fit_parameter = 0.85;
+    if nargin < 2
+        h = 0.02;
+    end
+    if nargin < 3
+        fit_parameter = 0.9;
     end
 
     rm = readmatrix("../Dane/car_" + numer + ".csv");
-    t_org = rm(:,1);
+    t_org = rm(:, 1);
     s_follower_org = rm(:, 2);
     s_leader_org   = rm(:, 3);
 
-    tau_max = min(3.5, 0.25 * (t_org(end) - t_org(1)));
+    tvec = (0:h:t_org(end))';
+    [~, xf_meas, vf_meas] = getSmoothedSV(t_org, s_follower_org, tvec, fit_parameter);
+    [~, xl,      vl]      = getSmoothedSV(t_org, s_leader_org,   tvec, fit_parameter);
 
-    error_func = @(parametry) guarded_errorro(parametry, s_follower_org, s_leader_org, t_org, h, fit_parameter, tau_max);
+    tau_max = min(3.5, 0.25 * tvec(end));
+    i_eval  = min(round(tau_max / h) + 1, floor(0.5 * length(tvec)));
+
+    error_func = @(parametry) guarded_errorro(parametry, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval);
 
     % [tau, mi, lambda, gamma]
     % trzeba ogarnąć jakiś lepszy sposób generowania ale poki co git chyba
     starts = [
-        1.0, 1.0, 1.0, 1.0;
-        0.6, 0.5, 1.0, 0.5;
-        1.5, 1.2, 1.0, 2.0
-    ];
+              1.0, 1.0, 1.0, 1.0
+              0.6, 0.5, 1.0, 0.5
+              1.5, 1.2, 1.0, 2.0
+             ];
 
-    opts = optimset('Display', 'off', 'MaxFunEvals', 300);
+    opts = optimset('Display', 'off', 'MaxFunEvals', 200);
     best_p = starts(1, :);
     min_err = inf;
 
@@ -48,17 +55,24 @@ function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_p
     gamma = best_p(4);
 
     % TODO: zakomentować to potem
-    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m\n', numer, tau, mi, lambda, gamma, min_err);
+    time = toc;
+    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m | czas %4f\n', numer, tau, mi, lambda, gamma, min_err, time);
 end
 
-function err = guarded_errorro(p, s_f, s_l, t_org, h, fit_parameter, tau_max)
-    tau = p(1); mi = p(2); lambda = p(3); gamma = p(4);
+function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval)
+    tau = p(1);
+    mi = p(2);
+    lambda = p(3);
+    gamma = p(4);
     if tau < h || tau > tau_max || mi < 0 || mi > 50 || lambda < 0 || lambda > 50 || gamma <= 0 || gamma > 50
-        err = 2137e9;
-        return;
+        err = 2137e6;
+        return
     end
-    err = getSimulationErrorVal(s_f, s_l, t_org, tau, mi, lambda, gamma, h, fit_parameter);
+
+    [xf_sim, ~] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau, mi, lambda, gamma, h);
+    err = sqrt(mean((xf_sim(i_eval:end) - xf_meas(i_eval:end)).^2));
+
     if ~isfinite(err) || ~isreal(err)
-        err = 2137e9;
+        err = 2137e6;
     end
 end
