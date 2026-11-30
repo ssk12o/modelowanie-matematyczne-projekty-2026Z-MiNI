@@ -25,5 +25,4 @@ function [xf_sim, vf_sim] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau
         xf_sim(k + 1) = xf_sim(k) + h * vf_sim(k);
         vf_sim(k + 1) = max(vf_sim(k) + h * aF, 0);
     end
-
 end

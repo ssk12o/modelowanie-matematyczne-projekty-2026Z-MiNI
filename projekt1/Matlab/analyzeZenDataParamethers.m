@@ -14,7 +14,7 @@ function [] = analyzeZenDataParamethers()
         [gamma(k), mu(k), lambda(k), tau(k), error_val(k)] = estimateParamethers(nrAuta);
     end
 
-    ok = error_val < 1e2;
+    ok = error_val < 1e3;
     fprintf('Dobre wyniki dla: %d z %d\n', sum(ok), n);
 
     P = [gamma(ok), mu(ok), lambda(ok), tau(ok)];

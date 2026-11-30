@@ -8,10 +8,10 @@ function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_p
         numer = "04";
     end
     if nargin < 2
-        h = 0.02;
+        h = 0.01;
     end
     if nargin < 3
-        fit_parameter = 0.9;
+        fit_parameter = 0.5;
     end
 
     rm = readmatrix("../Dane/car_" + numer + ".csv");
@@ -34,14 +34,30 @@ function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_p
               1.0, 1.0, 1.0, 1.0
               0.6, 0.5, 1.0, 0.5
               1.5, 1.2, 1.0, 2.0
+              2.0, 2.0, 2.0, 2.0
              ];
+    war = linspace(1, 10, 3);
 
-    opts = optimset('Display', 'off', 'MaxFunEvals', 200);
+    starts = zeros(length(war)^4, 4);
+    i = 1;
+    for a = 1:length(war)
+        for b = 1:length(war)
+            for c = 1:length(war)
+                for d = 1:length(war)
+                        starts(i, :) = [war(a), war(b), war(c), war(d)];
+                        i = i + 1;
+                end
+            end
+        end
+    end
+   
+
+    opts = optimset('Display', 'off', 'MaxFunEvals', 1000);
     best_p = starts(1, :);
     min_err = inf;
 
     for k = 1:size(starts, 1)
-        fprintf("estimating %i\n", k);
+        % fprintf("estimating %i\n", k);
         [p_opt, err] = fminsearch(error_func, starts(k, :), opts);
         if err < min_err
             min_err = err;
@@ -56,7 +72,7 @@ function [gamma, mi, lambda, tau, min_err] = estimateParamethers(numer, h, fit_p
 
     % TODO: zakomentować to potem
     time = toc;
-    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m | czas %4f\n', numer, tau, mi, lambda, gamma, min_err, time);
+    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.3f] | błąð=%.4f m | bnp=%.04f m| czas %4f\n', numer, tau, mi, lambda, gamma, min_err, min_err / length(tvec), time);
 end
 
 function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval)
@@ -65,7 +81,7 @@ function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_
     lambda = p(3);
     gamma = p(4);
     if tau < h || tau > tau_max || mi < 0 || mi > 50 || lambda < 0 || lambda > 50 || gamma <= 0 || gamma > 50
-        err = 2137e6;
+        err = 21e9;
         return
     end
 
@@ -73,6 +89,6 @@ function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_
     err = sqrt(mean((xf_sim(i_eval:end) - xf_meas(i_eval:end)).^2));
 
     if ~isfinite(err) || ~isreal(err)
-        err = 2137e6;
+        err = 21e9;
     end
 end
