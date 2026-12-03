@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\definecolor{codebg}{rgb}{0.95,0.96,0.98}
+\definecolor{codekw}{rgb}{0.0,0.0,0.75}
+\definecolor{codecm}{rgb}{0.13,0.55,0.13}
+\definecolor{codestr}{rgb}{0.63,0.13,0.94}
+
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekw}\bfseries,
+    commentstyle=\color{codecm}\itshape,
+    stringstyle=\color{codestr},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=6pt,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b,
+    literate=
+        {ą}{{\k{a}}}1 {ć}{{\'c}}1 {ę}{{\k{e}}}1 {ł}{{\l{}}}1
+        {ń}{{\'n}}1 {ó}{{\'o}}1 {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1
+        {Ą}{{\k{A}}}1 {Ć}{{\'C}}1 {Ę}{{\k{E}}}1 {Ł}{{\L{}}}1
+        {Ń}{{\'N}}1 {Ó}{{\'O}}1 {Ś}{{\'S}}1 {Ź}{{\'Z}}1 {Ż}{{\.Z}}1
+}
+
+\newcommand{\wstawWykres}[2]{%
+    \IfFileExists{#1}{%
+        \includegraphics[width=0.9\textwidth]{#1}%
+    }{%
+        \fbox{\parbox{0.85\textwidth}{\centering\vspace{1.2cm}%
+            \textbf{[UZUPEŁNIJ RYSUNEK]}\\
+            Zapisz wygenerowany w środowisku MATLAB wykres jako plik \texttt{#1}\\
+            i umieść go w katalogu z plikiem \texttt{.tex}.\\
+            \textit{(#2)}%
+            \vspace{1.2cm}}}%
+    }%
+}
+
+\begin{document}
+
+\title{Modelowanie Matematyczne \\ Modelowanie ruchu aut}
+\author{Filip Sajko, Bartosz Wójcik}
+\date{\today}
+\maketitle{}
+\tableofcontents
+
+
+\newpage
+\section{Lista symboli}
+\newpage
+\section{Wprowadzenie}
+\newpage
+\section{Metodyka Eksperymentów}
+\newpage
+\section{Wyniki Eksperymentów}
+\newpage
+\section{Wyniki}
+\newpage
+\section{Lista wykorzystywanych źródeł informacji}
+\newpage
+\section{Listing opracowanego oprogramowania}
+
+\end{document}
