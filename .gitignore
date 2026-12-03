@@ -6,6 +6,7 @@
 *.mdl.r*
 *.bak
 
+*.cfg
 # Derived content-obscured files
 *.p
 
