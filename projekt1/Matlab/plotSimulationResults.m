@@ -22,7 +22,7 @@ function [] = plotSimulationResults(numer)
     % właściwe działanie
     rm = readmatrix("../Dane/car_" + numer + ".csv");
 
-    t_time = rm(:,1);
+    t_time = rm(:, 1);
     s_follower = rm(:, 2);
     s_leader   = rm(:, 3);
 

@@ -30,7 +30,7 @@ function [] = analyzeZenDataParamethers()
                 nazwy(j), median(col), mean(col), q1, q3, std(col), min(col), max(col));
     end
 
-    fprintf('\nBłąd na krok dla każdej próby: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)))
+    fprintf('\nBłąd na krok dla każdej próby: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)));
 end
 
 function q = kwantyl(x, p)
