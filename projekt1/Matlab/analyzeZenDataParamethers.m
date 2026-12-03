@@ -2,7 +2,7 @@ function [] = analyzeZenDataParamethers()
     % funkcja będzie służyć do analizy danych parametrów z pakietu zen
 
     % ilosc aut
-    n = 32;
+    n = 33;
     gamma = zeros(n, 1);
     mu = zeros(n, 1);
     lambda = zeros(n, 1);
@@ -30,7 +30,7 @@ function [] = analyzeZenDataParamethers()
                 nazwy(j), median(col), mean(col), q1, q3, std(col), min(col), max(col));
     end
 
-    fprintf('\nBłd: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)))
+    fprintf('\nBłąd na krok dla każdej próby: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)))
 end
 
 function q = kwantyl(x, p)

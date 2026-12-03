@@ -16,7 +16,7 @@ function [xf_sim, vf_sim] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau
         dv_del = vl(k_del) - vf_sim(k_del);
 
         aF = gamma * (vf_now^mi) * dv_del / (dx_del^lambda);
-        if ~isfinite(aF) || abs(aF) > 100
+        if ~isfinite(aF) || abs(aF) > 1e5
             xf_sim((k + 1):end) = NaN;
             vf_sim((k + 1):end) = NaN;
             return
