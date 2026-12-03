@@ -66,17 +66,136 @@
 
 \begin{document}
 
-\title{Modelowanie Matematyczne \\ Modelowanie ruchu aut}
-\author{Filip Sajko, Bartosz Wójcik}
-\date{\today}
-\maketitle{}
+\begin{titlepage}
+	\centering
+	{\large Politechnika Warszawska\\
+		Wydział Matematyki i Nauk Informacyjnych\par}
+	\vspace{0.3cm}
+	{\large \textit{Modelowanie matematyczne}\par}
+	\vspace{2.5cm}
+	{\LARGE\bfseries Zadanie projektowe nr 1\\
+		Modelowanie ruchu drogowego\par}
+	\vspace{0.5cm}
+	\begin{center}
+		\large
+		\textbf{Autorzy:} Filip Sajko, Bartosz Wójcik\\[0.2cm]
+		\textbf{Prowadzący:} dr inż. Jakub Wagner
+	\end{center}
+	\vfill
+	{\large Warszawa, \today \par}
+\end{titlepage}
+
+
+\newpage
 \tableofcontents
 
 
 \newpage
 \section{Lista symboli}
+
+\begin{tabular}{@{}p{2.6cm}p{12.5cm}@{}}
+	$t$                    & -- czas (w sekundach)                                                                                    \\
+	$h$                    & -- krok całkowania                                                                                       \\
+	$t_i$                  & -- $i$-ta chwila czasu w dyskretnych danych pomiarowych $[\text{s}]$                                     \\
+	$i$                    & -- indeks próbki pomiarowej                                                                              \\
+	$N$                    & -- całkowita liczba punktów równomiernej siatki czasu                                                    \\
+	$x_F(t), x_L(t)$       & -- położenie pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m}]$                         \\
+	$v_F(t), v_L(t)$       & -- prędkość pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m/s}]$                        \\
+	$a_F(t)$               & -- przyspieszenie pojazdu podążającego ($F$) w chwili $t$ $[\text{m/s}^2]$                               \\
+	$\gamma$               & -- parametr czułości reakcji kierowcy                                                                    \\
+	$\mu$                  & -- parametr wpływu prędkości na reakcję kierowcy                                                         \\
+	$\lambda$              & -- parametr modelujący wpływ odległości między pojazdami na reakcję kierowcy                             \\
+	$\tau$                 & -- czas reakcji kierowcy pojazdu (w sekundach)                                                           \\
+	$p$                    & -- parametr wygładzania spline                                                                           \\
+	$f$                    & -- funkcja wygładzającego spline                                                                         \\
+	$x_F[k], \hat{x}_F[k]$ & -- zmierzone (wygładzone) oraz symulowane położenie pojazdu $F$ w kroku $k$ $[\text{m}]$                 \\
+	$\hat{v}_F[k]$         & -- symulowana prędkość pojazdu $F$ w kroku $k$                                        $[\text{ms}^{-1}]$ \\
+	$N_{\text{aut}}$       & -- liczba analizowanych par pojazdów w zbiorze danych rzeczywistych                                      \\
+	$Q_{0.25}, Q_{0.75}$   & -- pierwszy (dolny) i trzeci (górny) kwartyl rozkładu                                                    \\
+	$s$                    & -- odchylenie standardowe z próby
+\end{tabular}
+
+\section{Lista akronimów}
+\begin{tabular}{@{}p{2.6cm}p{12.5cm}@{}}
+	bajo & -- jajo \\
+\end{tabular}
+
 \newpage
 \section{Wprowadzenie}
+
+Celem zadania które tutaj opisujemy była analiza modelu ruchu samochodów
+jadących jeden za drugim z modelem "model jazdy za liderem".
+
+Model ten stara się opisać ruch rzeczywistych pojazdów drogowych
+za pomocą równania różniczkowego z przesunięciem
+(wynikającym z niedoskonałości ludzkiej egzystencji -- skończonego dodatniego czasu reakcji na zdażenia na drodze).
+
+Najpierw przedstawimy metodę obliczania symulowanego ruchu pojazdu podążającego,
+potem wykorzystując to, opiszemy sposób wyznaczania parametrów dla danych rzeczywistych.
+
+W międzyczasie przedstawimy wykorzystane przez nas sposoby
+wizualizacji i wyznaczania położenia, prędkości i przyśpieszenia aut
+w sposób ciągły na podstawie zaszumionych danych rzeczywistych w oparciu
+o realne zestawy danych\footnote{W analizie posłużymy się zbiorem danych \textit{Zen Traffic Data} zazwyczaj dostępnym pod adresem \url{https://zen-traffic-data.net/}. }.
+
+Finalnie przejdziemy do samej analizy modelu
+(badając wpływ krótkotrwałego hamowania pojazdu na czele kolumny)
+i weryfikacji skuteczności naszego programu do wyznaczania parametrów modelu,
+by na sam koniec przejść do rzeczywistych wartości tych parametrów dla
+przykładowego zestawu danych.
+
+
+\subsection{Opis matematyczny modelu}
+W modelu tym przyjmuje się, że pojazd $F$ który jedzie za pojazdem $L$ w
+danej chwili czasu\footnote{W całym dokumencie posługujemy się jednostkami systemu SI; Jeżeli dana wartość nie ma przyczepionej jednostki należy założyć, że jest ona reprezentowana w tym systemie.} $t$ znajduje się pod przyśpieszeniem:
+\begin{equation}
+	a_F(t) = \gamma\, v_F^\mu(t)\, \frac{v_L(t - \tau) - v_F(t - \tau)}{\left(x_L(t - \tau) - x_F(t - \tau)\right)^\lambda},
+	\label{eq:glowne_rownanie}
+\end{equation}
+
+gdzie:
+\begin{itemize}
+	\item $t$ oznacza czas;
+	\item $x_F(t)$ i $x_L(t)$ oznaczają położenie pojazdów $F$ i $L$ w chwili $t$ (mierzone wzdłuż kierunku jazdy);
+	\item $v_F(t)$ i $v_L(t)$ oznaczają prędkość pojazdów $F$ i $L$ w chwili $t$ (mierzone wzdłuż kierunku jazdy);
+	\item $\gamma \in \mathbb{R}_+$ to parametr modelujący czułość reakcji kierowcy pojazdu $F$;
+	\item $\mu \in \mathbb{R}_+$ to parametr modelujący wpływ bieżącej prędkości na reakcję kierowcy pojazdu $F$;
+	\item $\lambda \in \mathbb{R}_+$ to parametr modelujący wpływ odległości między pojazdami na reakcję kierowcy pojazdu $F$;
+	\item $\tau \in \mathbb{R}_+$ to parametr modelujący czas reakcji kierowcy pojazdu $F$.
+\end{itemize}
+
+oraz oczywiście\footnote{Zakładamy, że czytelnik jest zaznajomiony z zasadami dynamiki Newtona, a kierowcy nie mają dość brawury aby Transformacja Galileusza przestała być aplikowalna.} :
+\[
+	v_F(t) = \frac{dx_F}{dt},
+	\qquad
+	v_L(t) = \frac{dx_L}{dt},
+	\qquad
+	a_F(t) = \frac{dv_F}{dt}.
+\]
+
+Za przykładowe, wstępne wartości parametrów modelu można uznać:
+\[
+	\tau = 1\,\mathrm{s},
+	\qquad
+	\gamma = 1,
+	\qquad
+	\mu = 1,
+	\qquad
+	\lambda = 1,
+\]
+chociaż w dalszej części tego sprawozdania będziemy wyznaczać eksperymentalnie te dane.
+
+\subsection{Metody obliczeniowe}
+W realizacji zadania wykorzystaliśmy następujące metody numeryczne i obliczeniowe:
+
+\begin{enumerate}
+	\item \textbf{Wygładzanie danych pomiarowych za pomocą spline}
+	\item \textbf{Całkowanie numeryczne równania~\eqref{eq:glowne_rownanie} metodą Eulera}
+	\item \textbf{Dwuetapową estymację parametrów}: przeszukanie równomiernej siatki punktów startowych $(\tau, \mu, \lambda, \gamma)$ w celu wyznaczenia najlepszego wstępnego przybliżenia (obliczając wartość błędu średniokwadratowego dla każdego punktu tej czterowymiarowej siatki), a następnie optymalizację lokalną metodą fminsearch.
+	\item \textbf{Analizę statystyczną oszacowanych wartości} za pomocą miar statystycznych położenia (mediana, średnia arytmetyczna) i rozrzutu (kwartyle $Q_{0.25}$, $Q_{0.75}$, rozstęp międzykwartylowy $\mathrm{IQR} = Q_{0.75} - Q_{0.25}$, odchylenie standardowe $s$, wartości $\min$ i $\max$) oraz wykresów skrzynkowych.
+\end{enumerate}
+
+
 \newpage
 \section{Metodyka Eksperymentów}
 \newpage
