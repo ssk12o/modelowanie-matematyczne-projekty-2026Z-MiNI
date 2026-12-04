@@ -117,11 +117,6 @@
 	$s$                    & -- odchylenie standardowe z próby
 \end{tabular}
 
-\section{Lista akronimów}
-\begin{tabular}{@{}p{2.6cm}p{12.5cm}@{}}
-	bajo & -- jajo \\
-\end{tabular}
-
 \newpage
 \section{Wprowadzenie}
 
@@ -192,7 +187,10 @@ W realizacji zadania wykorzystaliśmy następujące metody numeryczne i obliczen
 
 \begin{enumerate}
 	\item \textbf{Wygładzanie danych pomiarowych za pomocą spline}
-	\item \textbf{Całkowanie numeryczne równania~\eqref{eq:glowne_rownanie} metodą Eulera}
+	\item \textbf{Całkowanie numeryczne równania~\eqref{eq:glowne_rownanie} metodą Eulera}. Do policzenia rozwiązania metoda została
+    zmodyfikowana, by obliczać wartości równania z opóźnieniem na podstawie poprzednio obliczanych wartości. Do policzenia wartości
+    w punkcie $t - \tau$ w wartościach poprzednio obliczonych wyszukiwana jest najbliższa wartość $t$, dla której obliczana była wartość
+    równania.
 	\item \textbf{Dwuetapową estymację parametrów}: przeszukanie równomiernej siatki punktów startowych $(\tau, \mu, \lambda, \gamma)$ w celu wyznaczenia najlepszego wstępnego przybliżenia (obliczając wartość błędu średniokwadratowego dla każdego punktu tej czterowymiarowej siatki), a następnie optymalizację lokalną metodą \texttt{fminsearch}.
 	\item \textbf{Analizę statystyczną oszacowanych wartości} za pomocą miar statystycznych położenia (mediana, średnia arytmetyczna) i rozrzutu (kwantyle $Q_{0.25}$, $Q_{0.75}$, rozstęp między-kwantylowy $\mathrm{IQR} = Q_{0.75} - Q_{0.25}$, odchylenie standardowe $s$, wartości $\min$ i $\max$) oraz wykresów skrzynkowych.
 \end{enumerate}
@@ -535,7 +533,12 @@ Na podstawie przeprowadzonych przez nas symulacji i analiz danych rzeczywistych,
 do wniosków ogólnych na temat modelu:
 % TODO:
 \begin{enumerate}
-	\item Model jazdy za liderem \eqref{eq:glowne_rownanie} w ...
+	\item Model jazdy za liderem \eqref{eq:glowne_rownanie} nawet przy dużych wartościach odstępu $\Delta x$ powoduje hamowanie samochodów
+    podążających, co może nie pokrywać się z realnym zachowaniem kierowców.
+    \item Przy odpowiednich parametrach modelu da się zasymulować nadmierne hamowanie, czyli sytuację, w której kierowca hamuje bardziej
+    niż samochód przed nim.
+    \item Wpływ hamowania jednego samochodu może się utrzymywać przez wiele samochodów do tyłu.
+    \item Zachowywanie większego odstępu w czasie jazdy pozwala reagować kierowycy mniej gwałtownie.
 	\item Rozwiązywanie równań różniczkowych z przesunięciem metodą Eulera z stałym krokiem okazało się metodą zupełnie wystarczającą do tego problemu.
 	\item Splines z Curve Fitting Toolbox z wybranym przez nas parametrem $p = 0.9$ w dobry sposób wygładzają szum danych rzeczywistych.
 	\item Zaimplementowana przez nas metody estymowania parametrów z przeszukiwaniem za pomocą siatki i \texttt{fminsearch} jest skuteczna w dostarczaniu dobrych wyników z małym błędem.
@@ -546,6 +549,7 @@ do wniosków ogólnych na temat modelu:
 
 \newpage
 \section{Lista wykorzystywanych źródeł informacji}
+Keller, Paweł. 2022 "Numerical methods 2",  Pages 48-52
 \newpage
 
 
@@ -1309,3 +1313,4 @@ end
 \end{lstlisting}
 
 \end{document}
+
