@@ -96,7 +96,7 @@
 
 \begin{tabular}{@{}p{2.6cm}p{12.5cm}@{}}
 
-	$\hat{o}$              & -- symulowana wartość parametru $o$  (opisane zbiorczo by uniknąc redundancji w opisie)  \\
+	$\hat{o}$              & -- symulowana wartość parametru $o$  (opisane zbiorczo by uniknąć redundancji w opisie)  \\
 	$t$                    & -- czas (w sekundach)                                                                    \\
 	$h$                    & -- krok całkowania                                                                       \\
 	$t_i$                  & -- $i$-ta chwila czasu w dyskretnych danych pomiarowych $[\text{s}]$                     \\
@@ -113,7 +113,7 @@
 	$f$                    & -- funkcja wygładzającego spline                                                         \\
 	$x_F[k], \hat{x}_F[k]$ & -- zmierzone (wygładzone) oraz symulowane położenie pojazdu $F$ w kroku $k$ $[\text{m}]$ \\
 	$N_{\text{aut}}$       & -- liczba analizowanych par pojazdów w zbiorze danych rzeczywistych                      \\
-	$Q_{0.25}, Q_{0.75}$   & -- pierwszy (dolny) i trzeci (górny) kwartyl rozkładu                                    \\
+	$Q_{0.25}, Q_{0.75}$   & -- pierwszy (dolny) i trzeci (górny) kwantyl rozkładu                                    \\
 	$s$                    & -- odchylenie standardowe z próby
 \end{tabular}
 
@@ -130,7 +130,7 @@ jadących jeden za drugim z modelem "model jazdy za liderem".
 
 Model ten stara się opisać ruch rzeczywistych pojazdów drogowych
 za pomocą równania różniczkowego z przesunięciem
-(wynikającym z niedoskonałości ludzkiej egzystencji -- skończonego dodatniego czasu reakcji na zdażenia na drodze).
+(wynikającym z niedoskonałości ludzkiej egzystencji -- skończonego dodatniego czasu reakcji na zdążenia na drodze).
 
 Najpierw przedstawimy metodę obliczania symulowanego ruchu pojazdu podążającego,
 potem wykorzystując to, opiszemy sposób wyznaczania parametrów dla danych rzeczywistych.
@@ -155,7 +155,7 @@ danej chwili czasu\footnote{W całym dokumencie posługujemy się jednostkami sy
 	\label{eq:glowne_rownanie}
 \end{equation}
 
-gdzie:
+Gdzie
 \begin{itemize}
 	\item $t$ oznacza czas;
 	\item $x_F(t)$ i $x_L(t)$ oznaczają położenie pojazdów $F$ i $L$ w chwili $t$ (mierzone wzdłuż kierunku jazdy);
@@ -166,7 +166,7 @@ gdzie:
 	\item $\tau \in \mathbb{R}_+$ to parametr modelujący czas reakcji kierowcy pojazdu $F$.
 \end{itemize}
 
-oraz oczywiście\footnote{Zakładamy, że czytelnik jest zaznajomiony z zasadami dynamiki Newtona, a kierowcy nie mają dość brawury aby Transformacja Galileusza przestała być aplikowalna.} :
+Oraz oczywiście\footnote{Zakładamy, że czytelnik jest zaznajomiony z zasadami dynamiki Newtona, a kierowcy nie mają dość brawury aby Transformacja Galileusza przestała być aplikowalna.} :
 \[
 	v_F(t) = \frac{dx_F}{dt},
 	\qquad
@@ -194,20 +194,20 @@ W realizacji zadania wykorzystaliśmy następujące metody numeryczne i obliczen
 	\item \textbf{Wygładzanie danych pomiarowych za pomocą spline}
 	\item \textbf{Całkowanie numeryczne równania~\eqref{eq:glowne_rownanie} metodą Eulera}
 	\item \textbf{Dwuetapową estymację parametrów}: przeszukanie równomiernej siatki punktów startowych $(\tau, \mu, \lambda, \gamma)$ w celu wyznaczenia najlepszego wstępnego przybliżenia (obliczając wartość błędu średniokwadratowego dla każdego punktu tej czterowymiarowej siatki), a następnie optymalizację lokalną metodą \texttt{fminsearch}.
-	\item \textbf{Analizę statystyczną oszacowanych wartości} za pomocą miar statystycznych położenia (mediana, średnia arytmetyczna) i rozrzutu (kwartyle $Q_{0.25}$, $Q_{0.75}$, rozstęp międzykwartylowy $\mathrm{IQR} = Q_{0.75} - Q_{0.25}$, odchylenie standardowe $s$, wartości $\min$ i $\max$) oraz wykresów skrzynkowych.
+	\item \textbf{Analizę statystyczną oszacowanych wartości} za pomocą miar statystycznych położenia (mediana, średnia arytmetyczna) i rozrzutu (kwantyle $Q_{0.25}$, $Q_{0.75}$, rozstęp między-kwantylowy $\mathrm{IQR} = Q_{0.75} - Q_{0.25}$, odchylenie standardowe $s$, wartości $\min$ i $\max$) oraz wykresów skrzynkowych.
 \end{enumerate}
 
 \newpage
 \section{Metodyka Eksperymentów}
 
-Wszystkie obliczenia przeprowadziliśmy w środowisku MATLAB (z użyciem pakietu Curve Fitting Toolbox do dopasowania splines).
+Wszystkie obliczenia przeprowadzamy w środowisku MATLAB (z użyciem pakietu Curve Fitting Toolbox do dopasowania splines).
 
-Przeprowadzilśmy trzy główne eksperymenty:
+Przeprowadziliśmy trzy główne eksperymenty:
 
 \subsection{Symulacja kolumny pojazdów}
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
-W tym etapie przanalizujemy poprawność naszej metody estymacji parametrów
+W tym etapie przeanalizujemy poprawność naszej metody estymacji parametrów
 na podstawie stworzonych przez nas syntetycznych aut o znanych parametrach.
 
 Zadanie to realizuje funkcje \texttt{testSyntheticData.m}, która generuje dane trzech aut (o numerach od 34 do 36),
@@ -215,7 +215,7 @@ symuluje ich ruch, następnie odpala \texttt{estimateParamethers.m} i porównuje
 jak i błąd samej symulacji z nowymi, wygenerowanymi parametrami, a następnie przedstawia wszystko graficznie.
 
 \subsection{Estymacja rzeczywistych parametrów na podstawie zbioru Zen Traffic Data}
-W tym etapie przeanalizowaliśmy dane pomiarowe z zestawu \emph{Zen Traffic Data} zebrane w plikach \texttt{car\_01.csv}... \texttt{car\_33.csv}. Każdy plik zawierał trzy kolumny: czas $t_i$, położenie pojazdu $F$ $x_F(t_i)$ oraz położenie pojazu $L $ $x_L(t_i)$.
+W tym etapie przeanalizowaliśmy dane pomiarowe z zestawu \emph{Zen Traffic Data} zebrane w plikach \texttt{car\_01.csv}... \texttt{car\_33.csv}. Każdy plik zawierał trzy kolumny: czas $t_i$, położenie pojazdu $F$ $x_F(t_i)$ oraz położenie pojazdu $L $ $x_L(t_i)$.
 
 Na samym początku znormalizowaliśmy dane czasu (tak aby zaczynały się od zera).
 
@@ -245,12 +245,12 @@ Zadanie to realizuje funkcja \texttt{analyzeZenData.m}, natomiast wyniki konkret
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
 Poniżej, w tabeli \ref{tab:syntetyczne}
-przedstawiamy wartości sztuczne, oryginalnie wykożystane przez nas do generowania testowego ruchu,
+przedstawiamy wartości sztuczne, oryginalnie wykorzystane przez nas do generowania testowego ruchu,
 wartości wyznaczone przez nasz program i finalnie błędy symulacji na podstawie wyznaczonych parametrów.
 
 \begin{table}[H]
 	\centering
-	\caption{Porównanie syntetycznych i wyestymowanych parametrów i błędu dopasowania położenia.}
+	\caption{Porównanie syntetycznych i estymowanych parametrów i błędu dopasowania położenia.}
 	\label{tab:syntetyczne}
 	\begin{tabular}{@{}lccccccccc@{}}
 		\toprule
@@ -302,10 +302,10 @@ przy czym największy błąd wystąpił dla auta o numerze $7 $, gdzie
 
 Dla całego zestawu danych błąd na krok dla każdej próby przedstawiał się następująco: mediana = $0.001$ m, średnia = $0.001$ m.
 
-Wyniki per auto przedsawiamy w tabeli \ref{tab:zen_wyniki_aut}, natomiast
-zestawienie miar typowych wartości oraz rozrzutu wyestymowanych parametrów
+Wyniki per auto przedstawiamy w tabeli \ref{tab:zen_wyniki_aut}, natomiast
+zestawienie miar typowych wartości oraz rozrzutu estymowanych parametrów
 dla całego zestawu zamieszczamy w tabeli~\ref{tab:zen_estymacje},
-a ich rozkłady zobrazowano na czterech wykresach skrzynkowych na Rys.~\ref{rys:zen_boxy}.
+a ich rozkłady zobrazowaliśmy na czterech wykresach skrzynkowych na Rys.~\ref{rys:zen_boxy}.
 
 
 
@@ -376,7 +376,7 @@ a ich rozkłady zobrazowano na czterech wykresach skrzynkowych na Rys.~\ref{rys:
 
 \begin{figure}[H]
 	\centering
-	\wstawWykres{./../Matlab/wykresy-skrzynkowe-zen.png}{Wykrtesy skrzynkowe}
+	\wstawWykres{./../Matlab/wykresy-skrzynkowe-zen.png}{Wykresy skrzynkowe}
 	\caption{Wykresy skrzynkowe przedstawiające rozrzut i typowe wartości parametrów modelu wyznaczone dla zestawu danych Zen.}
 	\label{rys:zen_boxy}
 \end{figure}
@@ -384,7 +384,7 @@ a ich rozkłady zobrazowano na czterech wykresach skrzynkowych na Rys.~\ref{rys:
 Przykład dopasowania trajektorii położenia i prędkości w zbiorze danych rzeczywistych na przykładzie auta o numerze $4 $
 pokazujemy na Rys.~\ref{rys:przyklad_sym_zen_s} i Rys.~\ref{rys:przyklad_sym_zen_v}.
 
-Model zaskaująco wiernie odwzorowuje zachowanie kierowcy, z małym błędem przewidując położenie -- jednak gorzej radząc sobie z przewidywaniem prędkości.
+Model zaskakująco wiernie odwzorowuje zachowanie kierowcy, z małym błędem przewidując położenie -- jednak gorzej radząc sobie z przewidywaniem prędkości.
 
 \begin{figure}[H]
 	\centering
@@ -416,15 +416,15 @@ Model zaskaująco wiernie odwzorowuje zachowanie kierowcy, z małym błędem prz
 
 \newpage
 \section{Wyniki}
-Na podstawie przeprowadonych przez nas symulacji i analiz danych rzeczywistych, dochodzimy
+Na podstawie przeprowadzonych przez nas symulacji i analiz danych rzeczywistych, dochodzimy
 do wniosków ogólnych na temat modelu:
 % TODO:
 \begin{enumerate}
 	\item Model jazdy za liderem \eqref{eq:glowne_rownanie} w ...
 	\item Rozwiązywanie równań różniczkowych z przesunięciem metodą Eulera z stałym krokiem okazało się metodą zupełnie wystarczającą do tego problemu.
-	\item Splines z Curve Fitting Toolbox z wybranym przez nas parametrem $p = 0.9$ w dobry sposób wygładzają szum danych rzeczywsitych.
+	\item Splines z Curve Fitting Toolbox z wybranym przez nas parametrem $p = 0.9$ w dobry sposób wygładzają szum danych rzeczywistych.
 	\item Zaimplementowana przez nas metody estymowania parametrów z przeszukiwaniem za pomocą siatki i \texttt{fminsearch} jest skuteczna w dostarczaniu dobrych wyników z małym błędem.
-	\item Model opisywany równaniem \eqref{eq:glowne_rownanie} jest dla badanych danych bardzo skutecznym modelem symulowania autentycznego ruchu drogowego jednego pojazdu jadącego za drugim, nie mniej sam dość spory rozrzut parametrów per konkretny przypadek wskazuje na konieczność każdorazowego estymowania ich wartości per kierowca, auto i warunki (prawdopodbnie na przykład widoczność, typ drogi, wilgotność (a więc droga hamowania) itd.).
+	\item Model opisywany równaniem \eqref{eq:glowne_rownanie} jest dla badanych danych bardzo skutecznym modelem symulowania autentycznego ruchu drogowego jednego pojazdu jadącego za drugim, nie mniej sam dość spory rozrzut parametrów per konkretny przypadek wskazuje na konieczność każdorazowego estymowania ich wartości per kierowca, auto i warunki (prawdopodobnie na przykład widoczność, typ drogi, wilgotność (a więc droga hamowania) itd.).
 	\item Co istotne, należy zauważyć, że różne zestawy parametrów mogą prowadzić do tej samej symulacji.
 \end{enumerate}
 
