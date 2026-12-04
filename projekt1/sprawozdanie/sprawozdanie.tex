@@ -336,28 +336,70 @@ wartości wyznaczone przez nasz program i finalnie błędy symulacji na podstawi
 	\end{tabular}
 \end{table}
 
-We wszystkich przypdakach algorytm doskonale dopasował położenia, nie mniej widać, że potrafią występować spore rozbierzności
+We wszystkich przypadkach algorytm doskonale dopasował położenia, nie mniej widać, że potrafią występować spore rozbierzności
 pomiędzy wartościami parametrów.
+Wykresy przedstawiające wyniki tych eksperymentów przedstawiono na rysunkach
+\ref{rys:car34},
+\ref{rys:car35} i
+\ref{rys:car36}
 
-% TODO: dodać obrazki
-% \begin{figure}[H]
-%     \centering
-%     \begin{minipage}{0.48\textwidth}
-%         \centering
-%         \includegraphics[width=\textwidth]{car_34_s.png}
-%     \end{minipage}\hfill
-%     \begin{minipage}{0.48\textwidth}
-%         \centering
-%         \includegraphics[width=\textwidth]{car_34_v.png}
-%     \end{minipage}
-%     \caption{Porównanie zmierzonych i wyestymowanych przebiegów położenia $x_F(t)$ (po lewej) oraz prędkości $v_F(t)$ (po prawej) dla przypadku \texttt{car\_34}.}
-%     \label{rys:car34}
-% \end{figure}
+\begin{figure}[H]
+	\centering
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34s.png}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34v.png}
+	\end{minipage}
+	\caption{Porównanie zmierzonych i wyestymowanych przebiegów położenia $x_F(t)$ (po lewej) oraz prędkości $v_F(t)$ (po prawej) dla przypadku \texttt{car\_34}.}
+	\label{rys:car34}
+\end{figure}
 
+\begin{figure}[H]
+	\centering
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34s.png}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34v.png}
+	\end{minipage}
+	\caption{Porównanie zmierzonych i wyestymowanych przebiegów położenia $x_F(t)$ (po lewej) oraz prędkości $v_F(t)$ (po prawej) dla przypadku \texttt{car\_35}.}
+	\label{rys:car35}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34s.png}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/34v.png}
+	\end{minipage}
+	\caption{Porównanie zmierzonych i wyestymowanych przebiegów położenia $x_F(t)$ (po lewej) oraz prędkości $v_F(t)$ (po prawej) dla przypadku \texttt{car\_36}.}
+	\label{rys:car36}
+\end{figure}
 \subsection{Estymacja rzeczywistych parametrów na podstawie zbioru Zen Traffic Data}
-% TODO: dodać obrazek
-% Dobór parametru wygładzania $p$ na przykładzie danych z pliku \texttt{car\_04.csv} zilustrowano na Rys.~\ref{rys:wygladzanie}. Zastosowanie surowego różniczkowania uwydatniało wysokoczęstotliwościowy szum pomiarowy w przebiegach prędkości i przyśpieszeń, natomiast wartość $p = 0.5$ pozwoliła usunąć zakłócenia bez nadmiernego spłaszczenia manewrów hamowania i przyśpieszania.
-%
+
+
+Dobór parametru wygładzania $p$ na przykładzie danych z pliku \texttt{car\_04.csv} zilustrowano na Rys.~\ref{rys:wygladzanie}. Zastosowanie surowego różniczkowania uwydatniało wysokoczęstotliwościowy szum pomiarowy w przebiegach prędkości i przyśpieszeń, natomiast wartość $p = 0.5$ pozwoliła usunąć zakłócenia bez nadmiernego spłaszczenia manewrów hamowania i przyśpieszania.
+\begin{figure}[H]
+	\centering
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/showspeedsparams.png}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{../Matlab/showspeedsparamv.png}
+	\end{minipage}
+	\caption{Porównanie efektów wygładzania danych rzeczywistych splinem dla różnych wartości parametru $p$, po lewej położenia (w przybliżeniu), po prawej prędkości.}
+	\label{rys:wygladzanie}
+\end{figure}
 % \begin{figure}[H]
 %     \centering
 %     \wstawWykres{rys_zad3_wygladzanie.png}{Porównanie surowego różniczkowania oraz splajnów dla różnych wartości $p$}
