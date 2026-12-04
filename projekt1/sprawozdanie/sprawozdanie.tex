@@ -433,13 +433,15 @@ do wniosków ogólnych na temat modelu:
 \section{Lista wykorzystywanych źródeł informacji}
 \newpage
 
-\section{Listing opracowanego oprogramowania}
-\addcontentsline{toc}{section}{Listing opracowanego oprogramowania}
 
-% TODO: aktualizować programy
+\section{Listing opracowanego oprogramowania}
+
 \subsection*{\texttt{analyzeZenDataParamethers.m}}
 \begin{lstlisting}[style=matlabstyle]
 function [] = analyzeZenDataParamethers()
+    % funkcja będzie służyć do analizy danych parametrów z pakietu zen
+
+    % ilosc aut
     n = 33;
     gamma = zeros(n, 1);
     mu = zeros(n, 1);
@@ -454,16 +456,11 @@ function [] = analyzeZenDataParamethers()
 
     ok = error_val < 1e3;
     fprintf('Dobre wyniki dla: %d z %d\n', sum(ok), n);
-    if ~any(ok)
-        return;
-    end
 
     P = [gamma(ok), mu(ok), lambda(ok), tau(ok)];
     nazwy = ["gamma", "mu", "lambda", "tau"];
-    tytuly = {'\gamma', '\mu', '\lambda', '\tau [s]'};
 
-    fprintf('%8s | %8s | %8s | %8s | %8s | %8s | %8s | %8s \n', ...
-        '/', 'Mediana', 'Srednia', 'Q25', 'Q75', 'Odchy', 'Min', 'Max');
+    fprintf('%8s | %8s | %8s | %8s | %8s | %8s | %8s | %8s \n', '/', 'Mediana', 'Średnia', 'Q25', 'Q75', 'Odchy', 'Min', 'Max');
 
     for j = 1:4
         col = P(:, j);
@@ -473,21 +470,22 @@ function [] = analyzeZenDataParamethers()
                 nazwy(j), median(col), mean(col), q1, q3, std(col), min(col), max(col));
     end
 
-    fprintf('\nRMSE dopasowania: mediana = %.3f m, srednia = %.3f m\n', ...
-        median(error_val(ok)), mean(error_val(ok)));
+    fprintf('\nBłąd na krok dla każdej próby: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)));
+    
+    tytuly = {'\gamma', '\mu', '\lambda', '\tau'};
+    osie_y = {'\gamma', '\mu', '\lambda', '\tau [s]'};
 
     figure;
     for j = 1:4
-        subplot(2, 2, j); grid on; hold on;
-        if exist('boxchart', 'file')
-            boxchart(P(:, j));
-        else
-            boxplot(P(:, j));
-        end
-        set(gca, 'XTick', []);
-        ylabel(tytuly{j});
+        subplot(2, 2, j);
+        boxchart(P(:, j));
+        grid on;
+        xticks([]);                  % ukrywa zbędną jedynkę na osi X
+        ylabel(osie_y{j});
         title(tytuly{j});
+        set(gca, 'FontSize', 12);    % czytelna czcionka pod sprawozdanie
     end
+
 end
 
 function q = kwantyl(x, p)
@@ -501,17 +499,27 @@ end
 
 \subsection*{\texttt{estimateParamethers.m}}
 \begin{lstlisting}[style=matlabstyle]
-function [gamma, mi, lambda, tau, min_err, t_estimated, s_estimated, v_estimated] = estimateParamethers(numer, h, fit_parameter)
+function [gamma, mi, lambda, tau, min_err_per_step, t_estimated, s_estimated, v_estimated] = estimateParamethers(numer, h, fit_parameter)
+    % funkcja otwiera car_XX.csv i estymuje parametry
+    % (tau, mi, lambda, gamma) minimalizując getSimulationErrorVal
+    % opcjonalnie można wrzucić h i fit_parameter do splinea wygładzania
     tic;
-    if nargin < 1, numer = "04"; end
-    if nargin < 2, h = 0.02; end
-    if nargin < 3, fit_parameter = 0.5; end
+
+    if nargin < 1
+        numer = "04";
+    end
+    if nargin < 2
+        h = 0.02;
+    end
+    if nargin < 3
+        fit_parameter = 0.9;
+    end
 
     rm = readmatrix("../Dane/car_" + numer + ".csv");
-    [t_org, idx] = unique(rm(:, 1), 'sorted');
+    t_org = rm(:, 1);
     t_org = t_org - t_org(1);
-    s_follower_org = rm(idx, 2);
-    s_leader_org   = rm(idx, 3);
+    s_follower_org = rm(:, 2);
+    s_leader_org   = rm(:, 3);
 
     tvec = (0:h:t_org(end))';
     [~, xf_meas, vf_meas] = getSmoothedSV(t_org, s_follower_org, tvec, fit_parameter);
@@ -522,9 +530,9 @@ function [gamma, mi, lambda, tau, min_err, t_estimated, s_estimated, v_estimated
 
     error_func = @(parametry) guarded_errorro(parametry, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval);
 
-    tau_war    = linspace(min(0.2, 0.5 * tau_max), min(2.5, 0.85 * tau_max), 5);
-    mi_war     = linspace(0.0, 2.0, 5);
-    lambda_war = linspace(0.0, 2.5, 5);
+    tau_war    = linspace(min(0.2, 0.5 * tau_max), min(2.5, 0.85 * tau_max), 10);
+    mi_war     = linspace(0.0, 2.0, 10);
+    lambda_war = linspace(0.0, 2.5, 10);
     gamma_war  = [0.05, 0.2, 0.5, 1.0, 3.0, 10.0];
 
     min_est_err = inf;
@@ -561,13 +569,18 @@ function [gamma, mi, lambda, tau, min_err, t_estimated, s_estimated, v_estimated
     [s_estimated, v_estimated] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau, mi, lambda, gamma, h);
     t_estimated = tvec;
 
+    min_err_per_step = min_err / length(tvec);
+
+    % % TODO: zakomentować to potem
     time = toc;
-    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.6f] | RMSE=%.4f m | czas=%.4f s\n', ...
-        numer, tau, mi, lambda, gamma, min_err, time);
+    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.6f] \t| błąd=%.4f m | bnp=%.04f m| czas %4f\n', numer, tau, mi, lambda, gamma, min_err, min_err / length(tvec), time);
 end
 
 function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval)
-    tau = p(1); mi = p(2); lambda = p(3); gamma = p(4);
+    tau = p(1);
+    mi = p(2);
+    lambda = p(3);
+    gamma = p(4);
 
     if tau < h || tau > tau_max || mi < 0 || mi > 50 || lambda < 0 || lambda > 50 || gamma <= 0 || gamma > 50
         err = 21e9;
@@ -575,6 +588,7 @@ function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_
     end
 
     [xf_sim, ~] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau, mi, lambda, gamma, h);
+
     err = sqrt(mean((xf_sim(i_eval:end) - xf_meas(i_eval:end)).^2));
 
     if ~isfinite(err) || ~isreal(err)
@@ -583,9 +597,382 @@ function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_
 end
 \end{lstlisting}
 
+\subsection*{\texttt{euler.m}}
+\begin{lstlisting}[style=matlabstyle]
+function y = euler(f, tvec, yvec, h, i0)
+    % EULER Rozwiązywanie równania metodą eulera
+    %   Składnia
+    %       y = euler(f, tvec, yvec, h, i0, y0)
+    %
+    %   Argumenty wejściowe
+    %       f - funkcja postaci y' = f(t, y_prev, i, tvec, yvec), gdzie
+    %           t - punkt czasu
+    %           y_prev - pionowy wektor argumentów
+    %           i - indeks, dla którego t = tvec(i)
+    %           tvec - wartości czasu, dla których obliczane jest równanie
+    %           yvec - historia wartości zmiennych w punktach
+    %                  odpowiadających t vec
+    %           y' - pionowy wektor pochodnych w punkcie czasu t
+    %       tvec - wektor punktów czasu, dla których równanie ma zostać
+    %              rozwiązane
+    %       yvec - wektor wartości odpowiadających tvec, który powinien zostać
+    %              wypełniony wartościami znanymi przed tvec(i)
+    %       h - rozmiar kroku
+    %       t - punkt czasu
+    %       i0 - indeks startowy w tvec
+    %
+    %   Argumenty wyjściowe
+    %       y - wartości w punktach odpowiadających tvec
+
+    for j = i0 + 1:length(tvec)
+        y_prev = yvec(:, j - 1);
+        t_prev = tvec(j - 1);
+
+        yvec(:, j) = y_prev + euler_step( ...
+                                         f, h, t_prev, y_prev, j, tvec, yvec ...
+                                        );
+    end
+
+    y = yvec;
+end
+\end{lstlisting}
+
+\subsection*{\texttt{euler\_solve.m}}
+\begin{lstlisting}[style=matlabstyle]
+clearvars, clc;
+
+tau = 1;
+f = @(t, y, i, tvec, yvec) shifted_equation(t, y, i, tvec, yvec, tau);
+
+h = 0.0001;
+tvec = -tau : h : 10;
+i0 = ceil(tau / h + 1);
+yvec = zeros(size(tvec));
+yvec(1 : i0) = tvec(1 : i0);
+
+y = euler(f, tvec, yvec, h, i0);
+
+function dydt = ddefun(t, y, Z)
+    ydelay = Z(:, 1);
+    dydt = ydelay;
+end
+
+tspan = tvec(i0 : end);
+delays = tau;
+history = @(t) t;
+
+options = ddeset(AbsTol=1e-15);
+sol = dde23(@ddefun, delays, history, tspan, options);
+
+hold on;
+plot(tvec, y);
+plot(sol.x, sol.y);
+\end{lstlisting}
+
+\subsection*{\texttt{euler\_step.m}}
+\begin{lstlisting}[style=matlabstyle]
+function y = euler_step(f, h, t, y_prev, i, tvec, yvec)
+    % EULER_STEP Krok metodą eulera
+    %   Składnia
+    %       y = euler_step(f, h, t, y_prev, i, tvec, yvec)
+    %
+    %   Argumenty wejściowe
+    %       f - funkcja postaci jak euler
+    %       h - rozmiar kroku
+    %       t - punkt czasu
+    %       y_prev - wektor pionowy zmiennych
+    %       i - indeks, dla którego t = tvec(i)
+    %       tvec - wartości czasu, dla których obliczane jest równanie
+    %       yvec - historia wartości zmiennych w punktach odpowiadających t vec
+    %
+    %   Argumenty wyjściowe
+    %       y - przesunięcie względem poprzednich wartości y_prev
+
+    y = h * f(t, y_prev, i, tvec, yvec);
+end
+\end{lstlisting}
+
+\subsection*{\texttt{function\_from\_array.m}}
+\begin{lstlisting}[style=matlabstyle]
+function y = function_from_array(t, tvec, yvec, i_start, i_end)
+    % FUNCTION_FROM_ARRAY wyznaczanie wartości na podstawie tablic argumentów i
+    % wartości
+    %   Składnia
+    %       y = function_from_array(t, tvec, yvec, i_start, i_end)
+    %
+    %   Argumenty wejściowe
+    %       t - punkt czasu
+    %       tvec - wektor argumentów
+    %       yvec - wektor wartości
+    %       i_start - indeks początkowy przeszukiwania tvec
+    %       i_end - indeks końcowy przeszukiwania tvec
+    %
+    %   Argumenty wyjściowe
+    %       y - przybliżenie wartości y w punkcie t na podstawie tvec i yvec
+
+    while i_end - i_start > 1
+        midpoint = floor((i_start + i_end) / 2);
+        t_mid = tvec(midpoint);
+
+        if t_mid > t
+            i_end = midpoint;
+        elseif t_mid < t
+            i_start = midpoint;
+        else
+            y = yvec(:, midpoint);
+            return
+        end
+    end
+
+    if tvec(i_end) == t
+        y = yvec(:, i_end);
+        return
+    end
+
+    y = yvec(:, i_start);
+end
+\end{lstlisting}
+
+\subsection*{\texttt{getSmoothedSV.m}}
+\begin{lstlisting}[style=matlabstyle]
+function [t_vals, s_vals, v_vals] = getSmoothedSV(t_org, s_org, t_vals, fit_parameter)
+    % funkcja otrzymuje pozycje s_org w chwilach t_org i
+    % za pomocą odszumiania fit z smoothing spline oblicza
+    % s_vals i v_vals w chwilach czasu t_vals.
+    % dodatkowo pobiera fit_parameter wykożystywanayt w fit.
+
+    f_car = get_spline(t_org, s_org, fit_parameter);
+
+    s_vals = f_car(t_vals);
+    [v_vals, ~] = differentiate(f_car, t_vals);
+end
+
+function f = get_spline(t, s, smooth_param)
+    if isempty(smooth_param)
+        f = fit(t, s, 'smoothingspline');
+        return
+    else
+        f = fit(t, s, 'smoothingspline', 'SmoothingParam', smooth_param);
+        return
+    end
+end
+\end{lstlisting}
+
+\subsection*{\texttt{plotSimulationResults.m}}
+\begin{lstlisting}[style=matlabstyle]
+function [] = plotSimulationResults(numer)
+    % Funkcja wyświetla graficznie wyniki symulacji przeprowadzonej dla
+    % auta o podanym numerze (lub domyślnie 04). Grafowana jest pozycja i
+    % prędkość w ruchu wraz oryginałem (punkty) i splinem.
+
+    if nargin < 1
+        numer = "04";
+    end
+
+    persistent call_number
+
+    if isempty(call_number)
+        call_number = 0;
+    end
+    call_number = call_number + 1;
+
+    colors = lines(20);
+
+    color_follower = colors(mod(2 * call_number - 2, 20) + 1, :);
+    color_leader   = colors(mod(2 * call_number - 1, 20) + 1, :);
+
+    % właściwe działanie
+    rm = readmatrix("../Dane/car_" + numer + ".csv");
+
+    t_time = rm(:, 1);
+    s_follower = rm(:, 2);
+    s_leader   = rm(:, 3);
+
+    t_time = t_time - t_time(1);
+
+    smooth_param = 0.9;
+
+    f_follower = get_spline(t_time, s_follower, smooth_param);
+    f_leader = get_spline(t_time, s_leader, smooth_param);
+
+    s_follower_smooth = f_follower(t_time);
+    s_leader_smooth = f_leader(t_time);
+
+    v_follower = differentiate(f_follower, t_time);
+    v_leader = differentiate(f_leader,   t_time);
+
+    [~, ~, ~, ~, ~, t_simulated, s_simulated, v_simulated] = estimateParamethers(numer);
+
+    % s(t)
+    figure(1);
+    hold on;
+    grid on;
+
+    plot(t_time, s_follower, '.', 'Color', color_follower, 'DisplayName', "raw points follower");
+    plot(t_time, s_follower_smooth, '-', 'Color', color_follower, 'DisplayName', "follower spline");
+
+    plot(t_simulated, s_simulated, '.',  'DisplayName', "s estimated");
+
+    plot(t_time, s_leader, '.', 'Color', color_leader, 'DisplayName', "raw points leader");
+    plot(t_time, s_leader_smooth, '-', 'Color', color_leader, 'DisplayName', "leader spline");
+
+    xlabel('Time [s]');
+    ylabel('Position [m]');
+    title("s(t) car-" + numer);
+    legend('show', 'Location', 'best');
+
+    % v(t)
+    figure(2);
+    hold on;
+    grid on;
+    plot(t_simulated, v_simulated, '-', 'DisplayName', "simulated v");
+    plot(t_time, v_follower, '-', 'Color', color_follower, 'DisplayName', "v follower");
+    plot(t_time, v_leader,   '-', 'Color', color_leader, 'DisplayName', "v leader");
+    xlabel('Time [s]');
+    ylabel('Speed [m/s]');
+    title("v(t) car-" + numer);
+    legend('show', 'Location', 'best');
+end
+
+function f = get_spline(t, s, smooth_param)
+    if isempty(smooth_param)
+        f = fit(t, s, 'smoothingspline');
+        return
+    else
+        f = fit(t, s, 'smoothingspline', 'SmoothingParam', smooth_param);
+        return
+    end
+end
+\end{lstlisting}
+
+\subsection*{\texttt{plotSpeeds.m}}
+\begin{lstlisting}[style=matlabstyle]
+function [] = plotSpeeds(numer, use_spline, smooth_param)
+    % funkcja wczytuje car_XX.csv oraz s, v, i a od t z odszumianiem za pomocą
+    % fit z smoothing spline.
+    %
+    % usage i argumenty
+    %   plotSpeeds()                 % car_04, z fit
+    %   plotSpeeds("04", false)      % auto 04 bez wygładzania
+    %   plotSpeeds("04", true, 0.9)  % fit z parametrem 0.9
+    %   plotSpeeds("04", true)
+
+    if nargin < 1
+        numer = "04";
+    end
+    if nargin < 2
+        use_spline = true;
+    end
+    if nargin < 3
+        smooth_param = [];
+    end
+
+    % teraz powinno robić ładne kolorki, coś w stylu static
+    persistent call_number
+
+    if isempty(call_number)
+        call_number = 0;
+    end
+    call_number = call_number + 1;
+
+    colors = lines(20);
+
+    color_follower = colors(mod(2 * call_number - 2, 20) + 1, :);
+    color_leader   = colors(mod(2 * call_number - 1, 20) + 1, :);
+
+    if ~use_spline
+        info = "raw";
+    elseif isempty(smooth_param)
+        info = "spline fit";
+    else
+        info = "spline " + string(smooth_param);
+    end
+
+    label_follower = "follower - " + info;
+    label_leader   = "leader - " + info;
+
+    % właściwe działanie
+    rm = readmatrix("../Dane/car_" + numer + ".csv");
+
+    [t_time, idx] = unique(rm(:, 1), 'sorted');
+    s_follower = rm(idx, 2);
+    s_leader   = rm(idx, 3);
+
+    if use_spline
+        f_follower = get_spline(t_time, s_follower, smooth_param);
+        f_leader = get_spline(t_time, s_leader, smooth_param);
+
+        s_follower_smooth = f_follower(t_time);
+        s_leader_smooth = f_leader(t_time);
+
+        [v_follower, a_follower] = differentiate(f_follower, t_time);
+        [v_leader, a_leader] = differentiate(f_leader,   t_time);
+    else
+        v_follower = gradient(s_follower, t_time);
+        v_leader = gradient(s_leader, t_time);
+        a_follower = gradient(v_follower, t_time);
+        a_leader = gradient(v_leader, t_time);
+    end
+
+    % s(t)
+    figure(1);
+    hold on;
+    grid on;
+    if use_spline
+        plot(t_time, s_follower, '.', 'Color', color_follower, 'DisplayName', "points followre");
+        plot(t_time, s_follower_smooth, '-', 'Color', color_follower, 'DisplayName', label_follower);
+
+        plot(t_time, s_leader, '.', 'Color', color_leader, 'DisplayName', "points leader");
+        plot(t_time, s_leader_smooth, '-', 'Color', color_leader, 'DisplayName', label_leader);
+    else
+        plot(t_time, s_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
+
+        plot(t_time, s_leader, '-', 'Color', color_leader, 'DisplayName', label_leader);
+    end
+    xlabel('Time [s]');
+    ylabel('Position [m]');
+    title("s(t) car-" + numer);
+    legend('show', 'Location', 'best');
+
+    % v(t)
+    figure(2);
+    hold on;
+    grid on;
+    plot(t_time, v_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
+    plot(t_time, v_leader,   '-', 'Color', color_leader, 'DisplayName', label_leader);
+    xlabel('Time [s]');
+    ylabel('Speed [m/s]');
+    title("v(t) car-" + numer);
+    legend('show', 'Location', 'best');
+
+    % a(t)
+    figure(3);
+    hold on;
+    grid on;
+    plot(t_time, a_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
+    plot(t_time, a_leader,   '-', 'Color', color_leader, 'DisplayName', label_leader);
+    xlabel('Time [s]');
+    ylabel('Acceleration [m/s^2]');
+    title("a(t) car-" + numer);
+    legend('show', 'Location', 'best');
+
+end
+
+function f = get_spline(t, s, smooth_param)
+    if isempty(smooth_param)
+        f = fit(t, s, 'smoothingspline');
+        return
+    else
+        f = fit(t, s, 'smoothingspline', 'SmoothingParam', smooth_param);
+        return
+    end
+end
+\end{lstlisting}
+
 \subsection*{\texttt{runFollowerEuler.m}}
 \begin{lstlisting}[style=matlabstyle]
 function [xf_sim, vf_sim] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau, mi, lambda, gamma, h)
+
     N = length(tvec);
     tauidx = max(0, round(tau / h));
     i0 = min(tauidx + 1, N);
@@ -614,161 +1001,193 @@ function [xf_sim, vf_sim] = runFollowerEuler(tvec, xf_meas, vf_meas, xl, vl, tau
 end
 \end{lstlisting}
 
-\subsection*{\texttt{getSmoothedSV.m}}
+\subsection*{\texttt{shifted\_equation.m}}
 \begin{lstlisting}[style=matlabstyle]
-function [t_vals, s_vals, v_vals] = getSmoothedSV(t_org, s_org, t_vals, fit_parameter)
-    f_car = get_spline(t_org, s_org, fit_parameter);
-    s_vals = f_car(t_vals);
-    [v_vals, ~] = differentiate(f_car, t_vals);
-end
-
-function f = get_spline(t, s, smooth_param)
-    if isempty(smooth_param)
-        f = fit(t, s, 'smoothingspline');
-    else
-        f = fit(t, s, 'smoothingspline', 'SmoothingParam', smooth_param);
-    end
-end
-\end{lstlisting}
-
-\subsection*{\texttt{plotSimulationResults.m}}
-\begin{lstlisting}[style=matlabstyle]
-function [] = plotSimulationResults(numer)
-    if nargin < 1, numer = "04"; end
-
-    persistent call_number
-    if isempty(call_number), call_number = 0; end
-    call_number = call_number + 1;
-
-    colors = lines(20);
-    color_follower = colors(mod(2 * call_number - 2, 20) + 1, :);
-    color_leader   = colors(mod(2 * call_number - 1, 20) + 1, :);
-
-    rm = readmatrix("../Dane/car_" + numer + ".csv");
-    [t_time, idx] = unique(rm(:, 1), 'sorted');
-    t_time = t_time - t_time(1);
-    s_follower = rm(idx, 2);
-    s_leader   = rm(idx, 3);
-
-    smooth_param = 0.5;
-    f_follower = fit(t_time, s_follower, 'smoothingspline', 'SmoothingParam', smooth_param);
-    f_leader   = fit(t_time, s_leader,   'smoothingspline', 'SmoothingParam', smooth_param);
-
-    s_follower_smooth = f_follower(t_time);
-    s_leader_smooth   = f_leader(t_time);
-    v_follower = differentiate(f_follower, t_time);
-    v_leader   = differentiate(f_leader,   t_time);
-
-    [~, ~, ~, ~, ~, t_simulated, s_simulated, v_simulated] = estimateParamethers(numer, 0.02, smooth_param);
-
-    figure(1); hold on; grid on;
-    plot(t_time, s_follower, '.', 'Color', color_follower, 'DisplayName', "points follower");
-    plot(t_time, s_follower_smooth, '-', 'Color', color_follower, 'DisplayName', "follower spline");
-    plot(t_simulated, s_simulated, '-', 'LineWidth', 1.4, 'DisplayName', "s estimated");
-    plot(t_time, s_leader, '.', 'Color', color_leader, 'DisplayName', "points leader");
-    plot(t_time, s_leader_smooth, '-', 'Color', color_leader, 'DisplayName', "leader spline");
-    xlabel('Time [s]'); ylabel('Position [m]');
-    title("s(t) car-" + numer);
-    legend('show', 'Location', 'best');
-
-    figure(2); hold on; grid on;
-    plot(t_simulated, v_simulated, '-', 'LineWidth', 1.4, 'DisplayName', "simulated v");
-    plot(t_time, v_follower, '-', 'Color', color_follower, 'DisplayName', "v follower");
-    plot(t_time, v_leader,   '-', 'Color', color_leader,   'DisplayName', "v leader");
-    xlabel('Time [s]'); ylabel('Speed [m/s]');
-    title("v(t) car-" + numer);
-    legend('show', 'Location', 'best');
-end
-\end{lstlisting}
-
-\subsection*{\texttt{plotSpeeds.m}}
-\begin{lstlisting}[style=matlabstyle]
-function [] = plotSpeeds(numer, use_spline, smooth_param)
-    if nargin < 1, numer = "04"; end
-    if nargin < 2, use_spline = true; end
-    if nargin < 3, smooth_param = []; end
-
-    persistent call_number
-    if isempty(call_number), call_number = 0; end
-    call_number = call_number + 1;
-
-    colors = lines(20);
-    color_follower = colors(mod(2 * call_number - 2, 20) + 1, :);
-    color_leader   = colors(mod(2 * call_number - 1, 20) + 1, :);
-
-    if ~use_spline, info = "raw";
-    elseif isempty(smooth_param), info = "spline fit";
-    else, info = "spline " + string(smooth_param);
-    end
-
-    label_follower = "follower - " + info;
-    label_leader   = "leader - " + info;
-
-    rm = readmatrix("../Dane/car_" + numer + ".csv");
-    [t_time, idx] = unique(rm(:, 1), 'sorted');
-    s_follower = rm(idx, 2);
-    s_leader   = rm(idx, 3);
-
-    if use_spline
-        if isempty(smooth_param)
-            f_follower = fit(t_time, s_follower, 'smoothingspline');
-            f_leader   = fit(t_time, s_leader,   'smoothingspline');
-        else
-            f_follower = fit(t_time, s_follower, 'smoothingspline', 'SmoothingParam', smooth_param);
-            f_leader   = fit(t_time, s_leader,   'smoothingspline', 'SmoothingParam', smooth_param);
-        end
-        s_follower_smooth = f_follower(t_time);
-        s_leader_smooth   = f_leader(t_time);
-        [v_follower, a_follower] = differentiate(f_follower, t_time);
-        [v_leader,   a_leader]   = differentiate(f_leader,   t_time);
-    else
-        v_follower = gradient(s_follower, t_time);
-        v_leader   = gradient(s_leader,   t_time);
-        a_follower = gradient(v_follower, t_time);
-        a_leader   = gradient(v_leader,   t_time);
-    end
-
-    figure(1); hold on; grid on;
-    if use_spline
-        plot(t_time, s_follower, '.', 'Color', color_follower, 'DisplayName', "points follower");
-        plot(t_time, s_follower_smooth, '-', 'Color', color_follower, 'DisplayName', label_follower);
-        plot(t_time, s_leader, '.', 'Color', color_leader, 'DisplayName', "points leader");
-        plot(t_time, s_leader_smooth, '-', 'Color', color_leader, 'DisplayName', label_leader);
-    else
-        plot(t_time, s_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
-        plot(t_time, s_leader,   '-', 'Color', color_leader,   'DisplayName', label_leader);
-    end
-    xlabel('Time [s]'); ylabel('Position [m]');
-    title("s(t) car-" + numer); legend('show', 'Location', 'best');
-
-    figure(2); hold on; grid on;
-    plot(t_time, v_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
-    plot(t_time, v_leader,   '-', 'Color', color_leader,   'DisplayName', label_leader);
-    xlabel('Time [s]'); ylabel('Speed [m/s]');
-    title("v(t) car-" + numer); legend('show', 'Location', 'best');
-
-    figure(3); hold on; grid on;
-    plot(t_time, a_follower, '-', 'Color', color_follower, 'DisplayName', label_follower);
-    plot(t_time, a_leader,   '-', 'Color', color_leader,   'DisplayName', label_leader);
-    xlabel('Time [s]'); ylabel('Acceleration [m/s^2]');
-    title("a(t) car-" + numer); legend('show', 'Location', 'best');
+function y = shifted_equation(t_n, ~, i, tvec, yvec, tau)
+    y = function_from_array(t_n - tau, tvec, yvec, 1, i);
 end
 \end{lstlisting}
 
 \subsection*{\texttt{showSpeedsParam.m}}
 \begin{lstlisting}[style=matlabstyle]
 function [] = showSpeedsParam()
-    clc; close all; clearvars;
+    clc;
+    close all;
+    clearvars;
+
     car = "04";
+
+    fprintf("pokazuje wartości bez spline");
     plotSpeeds(car, false);
     input("");
 
+    fprintf("pokazuje wartości z spline");
+
     paramsm = [0.9, 0.5, 0.3, 0.1, 0.01];
+
     for k = 1:length(paramsm)
         close all;
-        fprintf("raw vs %.2f\n", paramsm(k));
+        fprintf("auto vs %d", paramsm(k));
         plotSpeeds(car, false);
-        plotSpeeds(car, true, paramsm(k));
+        plotSpeeds("04", true, paramsm(k));
+        input("");
+    end
+    %
+    % fprintf("auto:");
+    % plotSpeeds("04", true)
+    % input("")
+    %
+    % fprintf("0.9");
+    % plotSpeeds("04", true, 0.9)
+    % input("")
+    %
+    % fprintf("0.3:");
+    % plotSpeeds("04", true, 0.3)
+    % input("")
+    %
+    % fprintf("0.1:");
+    % plotSpeeds("04", true, 0.1)
+    % input("")
+    %
+    % fprintf("0.01:");
+    % plotSpeeds("04", true, 0.01)
+    % input("")
+end
+\end{lstlisting}
+
+\subsection*{\texttt{suddenBreaking.m}}
+\begin{lstlisting}[style=matlabstyle]
+function [] = suddenBreaking()
+    clc; close all;
+
+    h = 0.02;
+    t = (0:h:45)';
+    v0 = 20;
+    d0 = 30;
+
+    aL = zeros(size(t));
+    aL(t >= 5  & t <= 10) = -2; 
+    aL(t >= 12 & t <= 17) =  2;   
+
+    vL = v0 + cumtrapz(t, aL);
+    xL = cumtrapz(t, vL);
+
+    M = 5;
+    X = zeros(length(t), M);
+    V = zeros(length(t), M);
+    X(:, 1) = xL;
+    V(:, 1) = vL;
+
+    for car = 2:M
+        xf_hist = -(car - 1) * d0 + v0 * t;
+        vf_hist = v0 * ones(size(t));
+        [X(:, car), V(:, car)] = runFollowerEuler( ...
+            t, xf_hist, vf_hist, X(:, car-1), V(:, car-1), 1, 1, 1, 1, h);
+    end
+
+    figure(1);
+    subplot(3, 1, 1); hold on; grid on;
+    plot(t, X - v0 * t, 'LineWidth', 1.4);
+    ylabel('x_i(t) - v_0 t [m]');
+    title('Przesunięcie względem ruchu jednostajnego');
+    legend(compose('Pojazd %d', 1:M), 'Location', 'best');
+    set(gca, 'FontSize', 11);
+
+    subplot(3, 1, 2); hold on; grid on;
+    plot(t, V, 'LineWidth', 1.4);
+    ylabel('v_i(t) [m/s]');
+    title('Prędkości kolejnych pojazdów w kolumnie');
+    legend(compose('Pojazd %d', 1:M), 'Location', 'best');
+    set(gca, 'FontSize', 11);
+
+    subplot(3, 1, 3); hold on; grid on;
+    plot(t, X(:, 1:M-1) - X(:, 2:M), 'LineWidth', 1.4);
+    xlabel('t [s]'); ylabel('\Deltax [m]');
+    title('Odstępy między kolejnymi pojazdami');
+    legend(compose('Para %d-%d', (1:M-1)', (2:M)'), 'Location', 'best');
+    set(gca, 'FontSize', 11);
+
+    % 3. Część B: Wpływ parametrów gamma, mu, lambda, tau na pojazd F (nr 2)
+    nazwy   = {'\gamma', '\mu', '\lambda', '\tau [s]'};
+    siatka  = {
+        [0.4, 1.0, 2.0, 3.5];   % gamma
+        [0.0, 0.5, 1.0, 1.4];   % mu
+        [0.2, 0.6, 1.0, 1.6];   % lambda
+        [0.3, 1.0, 1.8, 2.5]    % tau
+    };
+
+    xf_hist = -d0 + v0 * t;
+    vf_hist = v0 * ones(size(t));
+
+    figure(2);
+    for p_idx = 1:4
+        vals = siatka{p_idx};
+        subplot(2, 2, p_idx); hold on; grid on;
+        plot(t, vL, 'k--', 'LineWidth', 1.2, 'DisplayName', 'Lider');
+
+        fprintf('\n--- Wpływ %s ---\n', nazwy{p_idx});
+        for k = 1:length(vals)
+            p = [1, 1, 1, 1];       % [gamma, mu, lambda, tau]
+            p(p_idx) = vals(k);
+
+            [xf, vf] = runFollowerEuler(t, xf_hist, vf_hist, xL, vL, p(4), p(2), p(3), p(1), h);
+
+            fprintf('  %s = %.2f -> min(odstęp) = %.2f m, min(v_F) = %.2f m/s\n', ...
+                nazwy{p_idx}, vals(k), min(xL - xf), min(vf));
+
+            plot(t, vf, 'LineWidth', 1.5, 'DisplayName', sprintf('%.1f', vals(k)));
+        end
+
+        xlabel('t [s]'); ylabel('v_F(t) [m/s]');
+        title(['Wpływ parametru ', nazwy{p_idx}]);
+        legend('Location', 'best');
+        set(gca, 'FontSize', 11);
+    end
+end
+\end{lstlisting}
+
+\subsection*{\texttt{testSyntheticData.m}}
+\begin{lstlisting}[style=matlabstyle]
+function [] = testSyntheticData()
+    clc; close all;
+
+    h = 0.02;
+    t = (0:h:40)';
+
+    aL = zeros(size(t));
+    aL(t >= 5  & t <= 10) = -2;   % hamowanie o 10 m/s
+    aL(t >= 12 & t <= 17) =  2;   % powrót do prędkości początkowej
+
+    vL = 20 + cumtrapz(t, aL);    %magia funkcji bibliotecxznych
+    xL = cumtrapz(t, vL);
+
+    xf_hist = -30 + 20 * t;       % start 30 za liderem z prędkością 20 m/s
+    vf_hist = 20 * ones(size(t));
+
+    testy = [
+        1.0, 1.0, 1.0, 1.0;   % car_34
+        0.5, 0.5, 1.0, 0.8;   % car_35
+        2.0, 1.0, 1.2, 1.5    % car_36
+    ];
+
+    for k = 1:size(testy, 1)
+        g = testy(k, 1); 
+        m = testy(k, 2); 
+        l = testy(k, 3); 
+        tau = testy(k, 4);
+
+        [xf, ~] = runFollowerEuler(t, xf_hist, vf_hist, xL, vL, tau, m, l, g, h);
+
+        numer = string(33 + k); 
+        writematrix([t(1:5:end), xf(1:5:end), xL(1:5:end)], "../Dane/car_" + numer + ".csv");
+
+        [g_e, m_e, l_e, tau_e, err_e] = estimateParamethers(numer);
+
+        fprintf('car_%s | Oryginalne: [%.2f, %.2f, %.2f, %.2f] | Otrzymane: [%.2f, %.2f, %.2f, %.2f] | błąd=%.4f m\n', ...
+            numer, g, m, l, tau, g_e, m_e, l_e, tau_e, err_e);
+
+        close all;
+        plotSimulationResults(numer);
         input("");
     end
 end
