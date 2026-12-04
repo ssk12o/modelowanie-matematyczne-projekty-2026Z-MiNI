@@ -205,6 +205,14 @@ Wszystkie obliczenia przeprowadzamy w środowisku MATLAB (z użyciem pakietu Cur
 Przeprowadziliśmy trzy główne eksperymenty:
 
 \subsection{Symulacja kolumny pojazdów}
+Celem symulacji będzie zbadanie wpływu nagłego hamowania samochodu na czele kolumny na jadące za nim pojazdy. 
+
+Na początku eksperymentu każdy samochód w kolumnie będzie jechał ze stałą prędkością $v_0$ w odstępie $\Delta x$ od siebie. 
+Następnie samochód początkowy (\textit{leader}) zahamuje utrzymując stałe przyspieszenie $a_h$, po czym wróci do prędkości
+$v_0$. 
+
+Symulacja zostanie przeprowadzona dla różnych kombinacji parametrów $\lambda$, $\tau$, $\gamma$, $\mu$ oraz dla różnych wartości 
+odstępu początkowego $\Delta x$ oraz prędkości początkowej $v_0$ w celu analizy ich wpływu na zachowanie systemu.
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
 W tym etapie przeanalizujemy poprawność naszej metody estymacji parametrów
@@ -242,6 +250,71 @@ Zadanie to realizuje funkcja \texttt{analyzeZenData.m}, natomiast wyniki konkret
 \section{Wyniki Eksperymentów}
 
 \subsection{Symulacja kolumny pojazdów}
+Wpierw przeanalizowaliśmy wpływ $\Delta x$ na reakcję kolumny samochodów. W trakcie symulacji parametry
+$\tau = 0.7s$, $\mu = 1.1$, $\lambda = 0.9$, $\gamma = 1$, $a_h = 5 \frac{m}{s^2}$ oraz $v_0 = 40 \frac{m}{s}$ były
+stałe, a zmieniał się jedynie parametr $\Delta x$.
+
+Porównując rysunek \ref{rys:hamowanie1} oraz rysunek \ref{rys:hamowanie2} można zaobserwować, że zwiększony dystans między
+autami powoduje zmniejszenie reakcji samochodów jadących w kolumnie. Przy dobranych wartościach wpływ hamowania jest odczuwalny 
+nawet na końcu kolumny.
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot1.png}{Wykresy skrzynkowe}
+	\caption{Reakcja kolumny samochodów na nagłe hamowanie dla $\Delta x = 200$ m}
+	\label{rys:hamowanie1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot3.png}{Wykresy skrzynkowe}
+	\caption{Reakcja kolumny samochodów na nagłe hamowanie dla $\Delta x = 500$ m}
+	\label{rys:hamowanie2}
+\end{figure}
+
+Wpływ hamowania czoła kolumny jest znaczący nawet po zwiększeniu $\Delta x = 1000$ m (rysunek \ref{rys:hamowanie3}), co 
+wiąże się z dobraną (niską) wartością parametru $\lambda$.
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot2.png}{Wykresy skrzynkowe}
+	\caption{Reakcja kolumny samochodów na nagłe hamowanie dla $\Delta x = 1000$ m}
+	\label{rys:hamowanie3}
+\end{figure}
+
+Po zwiększeniu $\lambda$ do wartości $1.5$ (dla $\Delta x = 200$ m) wpływ hamowania staje się marginalny.
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot4.png}{Wykresy skrzynkowe}
+	\caption{Reakcja kolumny samochodów dla zwiększonej wartości $\lambda = 1.5$}
+	\label{rys:hamowanie4}
+\end{figure}
+
+Przy odpowiednio dobranych parametrach modelu można uzyskać sytuację, w której samochód podążający hamuje ostrzej, niż
+pierwszy samochód w kolumnie (rysunek \ref{rys:hamowanie5}).
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot5.png}{Wykresy skrzynkowe}
+	\caption{Hamowanie dla $\tau = 0.5$ s, $\mu = 2$, $\lambda = 3$, $\gamma = 0.5$ oraz $\Delta x = 30 m$, $a_h = 4 \frac{m}{s^2}$, 
+    $v_0 = 20 \frac{m}{s}$}
+	\label{rys:hamowanie5}
+\end{figure}
+
+Na rysunku \ref{rys:hamowanie6} przedstawiono najniższą osiągniecią prędkość w zależności od pozycji w kolumnie. Dobrane parametry są
+bliskie średnim ze zbioru danych cars. Przy tych parametrach wpływ hamowania nie znika, nawet daleko w kolumnie.
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/plot6.png}{Wykresy skrzynkowe}
+	\caption{Najniższa osiągnieta prędkość w zalezności od pozycji w kolumnie $\tau = 1$ s, $\mu = 0.5$, $\lambda = 1.1$, $\gamma = 14$ oraz $\Delta x = 150 m$, $a_h = 5 \frac{m}{s^2}$, 
+    $v_0 = 40 \frac{m}{s}$}
+	\label{rys:hamowanie6}
+\end{figure}
+
+
+
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
 Poniżej, w tabeli \ref{tab:syntetyczne}
