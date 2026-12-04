@@ -74,6 +74,7 @@
 	{\large \textit{Modelowanie matematyczne}\par}
 	\vspace{2.5cm}
 	{\LARGE\bfseries Zadanie projektowe nr 1\\
+		Zespół numer 4\\
 		Modelowanie ruchu drogowego\par}
 	\vspace{0.5cm}
 	\begin{center}
@@ -94,24 +95,25 @@
 \section{Lista symboli}
 
 \begin{tabular}{@{}p{2.6cm}p{12.5cm}@{}}
-	$t$                    & -- czas (w sekundach)                                                                                    \\
-	$h$                    & -- krok całkowania                                                                                       \\
-	$t_i$                  & -- $i$-ta chwila czasu w dyskretnych danych pomiarowych $[\text{s}]$                                     \\
-	$i$                    & -- indeks próbki pomiarowej                                                                              \\
-	$N$                    & -- całkowita liczba punktów równomiernej siatki czasu                                                    \\
-	$x_F(t), x_L(t)$       & -- położenie pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m}]$                         \\
-	$v_F(t), v_L(t)$       & -- prędkość pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m/s}]$                        \\
-	$a_F(t)$               & -- przyspieszenie pojazdu podążającego ($F$) w chwili $t$ $[\text{m/s}^2]$                               \\
-	$\gamma$               & -- parametr czułości reakcji kierowcy                                                                    \\
-	$\mu$                  & -- parametr wpływu prędkości na reakcję kierowcy                                                         \\
-	$\lambda$              & -- parametr modelujący wpływ odległości między pojazdami na reakcję kierowcy                             \\
-	$\tau$                 & -- czas reakcji kierowcy pojazdu (w sekundach)                                                           \\
-	$p$                    & -- parametr wygładzania spline                                                                           \\
-	$f$                    & -- funkcja wygładzającego spline                                                                         \\
-	$x_F[k], \hat{x}_F[k]$ & -- zmierzone (wygładzone) oraz symulowane położenie pojazdu $F$ w kroku $k$ $[\text{m}]$                 \\
-	$\hat{v}_F[k]$         & -- symulowana prędkość pojazdu $F$ w kroku $k$                                        $[\text{ms}^{-1}]$ \\
-	$N_{\text{aut}}$       & -- liczba analizowanych par pojazdów w zbiorze danych rzeczywistych                                      \\
-	$Q_{0.25}, Q_{0.75}$   & -- pierwszy (dolny) i trzeci (górny) kwartyl rozkładu                                                    \\
+
+	$\hat{o}$              & -- symulowana wartość parametru $o$  (opisane zbiorczo by uniknąc redundancji w opisie)  \\
+	$t$                    & -- czas (w sekundach)                                                                    \\
+	$h$                    & -- krok całkowania                                                                       \\
+	$t_i$                  & -- $i$-ta chwila czasu w dyskretnych danych pomiarowych $[\text{s}]$                     \\
+	$i$                    & -- indeks próbki pomiarowej                                                              \\
+	$N$                    & -- całkowita liczba punktów równomiernej siatki czasu                                    \\
+	$x_F(t), x_L(t)$       & -- położenie pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m}]$         \\
+	$v_F(t), v_L(t)$       & -- prędkość pojazdu podążającego ($F$) i lidera ($L$) w chwili $t$ $[\text{m/s}]$        \\
+	$a_F(t)$               & -- przyspieszenie pojazdu podążającego ($F$) w chwili $t$ $[\text{m/s}^2]$               \\
+	$\gamma$               & -- parametr czułości reakcji kierowcy                                                    \\
+	$\mu$                  & -- parametr wpływu prędkości na reakcję kierowcy                                         \\
+	$\lambda$              & -- parametr modelujący wpływ odległości między pojazdami na reakcję kierowcy             \\
+	$\tau$                 & -- czas reakcji kierowcy pojazdu (w sekundach)                                           \\
+	$p$                    & -- parametr wygładzania spline                                                           \\
+	$f$                    & -- funkcja wygładzającego spline                                                         \\
+	$x_F[k], \hat{x}_F[k]$ & -- zmierzone (wygładzone) oraz symulowane położenie pojazdu $F$ w kroku $k$ $[\text{m}]$ \\
+	$N_{\text{aut}}$       & -- liczba analizowanych par pojazdów w zbiorze danych rzeczywistych                      \\
+	$Q_{0.25}, Q_{0.75}$   & -- pierwszy (dolny) i trzeci (górny) kwartyl rozkładu                                    \\
 	$s$                    & -- odchylenie standardowe z próby
 \end{tabular}
 
@@ -191,7 +193,7 @@ W realizacji zadania wykorzystaliśmy następujące metody numeryczne i obliczen
 \begin{enumerate}
 	\item \textbf{Wygładzanie danych pomiarowych za pomocą spline}
 	\item \textbf{Całkowanie numeryczne równania~\eqref{eq:glowne_rownanie} metodą Eulera}
-	\item \textbf{Dwuetapową estymację parametrów}: przeszukanie równomiernej siatki punktów startowych $(\tau, \mu, \lambda, \gamma)$ w celu wyznaczenia najlepszego wstępnego przybliżenia (obliczając wartość błędu średniokwadratowego dla każdego punktu tej czterowymiarowej siatki), a następnie optymalizację lokalną metodą fminsearch.
+	\item \textbf{Dwuetapową estymację parametrów}: przeszukanie równomiernej siatki punktów startowych $(\tau, \mu, \lambda, \gamma)$ w celu wyznaczenia najlepszego wstępnego przybliżenia (obliczając wartość błędu średniokwadratowego dla każdego punktu tej czterowymiarowej siatki), a następnie optymalizację lokalną metodą \texttt{fminsearch}.
 	\item \textbf{Analizę statystyczną oszacowanych wartości} za pomocą miar statystycznych położenia (mediana, średnia arytmetyczna) i rozrzutu (kwartyle $Q_{0.25}$, $Q_{0.75}$, rozstęp międzykwartylowy $\mathrm{IQR} = Q_{0.75} - Q_{0.25}$, odchylenie standardowe $s$, wartości $\min$ i $\max$) oraz wykresów skrzynkowych.
 \end{enumerate}
 
@@ -205,6 +207,12 @@ Przeprowadzilśmy trzy główne eksperymenty:
 \subsection{Symulacja kolumny pojazdów}
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
+W tym etapie przanalizujemy poprawność naszej metody estymacji parametrów
+na podstawie stworzonych przez nas syntetycznych aut o znanych parametrach.
+
+Zadanie to realizuje funkcje \texttt{testSyntheticData.m}, która generuje dane trzech aut (o numerach od 34 do 36),
+symuluje ich ruch, następnie odpala \texttt{estimateParamethers.m} i porównuje tak otrzymane wyniki parametrów
+jak i błąd samej symulacji z nowymi, wygenerowanymi parametrami, a następnie przedstawia wszystko graficznie.
 
 \subsection{Estymacja rzeczywistych parametrów na podstawie zbioru Zen Traffic Data}
 W tym etapie przeanalizowaliśmy dane pomiarowe z zestawu \emph{Zen Traffic Data} zebrane w plikach \texttt{car\_01.csv}... \texttt{car\_33.csv}. Każdy plik zawierał trzy kolumny: czas $t_i$, położenie pojazdu $F$ $x_F(t_i)$ oraz położenie pojazu $L $ $x_L(t_i)$.
@@ -212,7 +220,7 @@ W tym etapie przeanalizowaliśmy dane pomiarowe z zestawu \emph{Zen Traffic Data
 Na samym początku znormalizowaliśmy dane czasu (tak aby zaczynały się od zera).
 
 Parametr wygładzania spline dobraliśmy eksperymentalnie\footnote{Metodą obrazowania optycznego.} za pomocą funkcji \texttt{showSpeedsParam}, porównując dopasowania położenia, prędkości i przyśpieszenia dla $p \in \{0.9,\, 0.5,\, 0.3,\, 0.1,\, 0.01\}$ z zwykłym różniczkowaniem numerycznym.
-Do dalszeych obliczeń przyjeliśmy wartość $m = 0.9$.
+Do dalszych obliczeń przyjęliśmy wartość $p = 0.9$.
 
 Siatkę przestrzeni parametrów dla każdego z przypadków przeszukaliśmy najpierw w kostce\footnote{Właściwe hipersześcianie.} o rozmiarze $10 \times 10 \times 10 \times 6 = 6000$ punktów:
 \begin{itemize}
@@ -224,7 +232,7 @@ Siatkę przestrzeni parametrów dla każdego z przypadków przeszukaliśmy najpi
 
 Z punktu o najmniejszym błędzie dla siatki uruchomiliśmy optymalizator \texttt{fminsearch} (z ustawioną opcją maksymalnie $1600$ wywołań funkcji celu). Nałożyliśmy ograniczenia dla dziedziny wartości parametrów: $\tau \in [h, \tau_{\max}]$, $\mu \in [0, 50]$, $\lambda \in [0, 50]$ oraz $\gamma \in (0, 50]$, przypisując karę $2.1 \cdot 10^{10}$ w przypadku wyjścia poza granice lub wystąpienia wartości zdecydowanie niepoprawnych (przyśpieszenie $> 10^5\text{m/s}^2$, wartości zespolone lub nieskończone).
 
-Zadanie to realizowała funkcja \texttt{analyzeZenData.m}.
+Zadanie to realizuje funkcja \texttt{analyzeZenData.m}, natomiast wyniki konkretnej symulacji przestawiamy za pomocą \texttt{plotSimulationResults.m}.
 
 
 
@@ -236,18 +244,191 @@ Zadanie to realizowała funkcja \texttt{analyzeZenData.m}.
 \subsection{Symulacja kolumny pojazdów}
 
 \subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
+Poniżej, w tabeli \ref{tab:syntetyczne}
+przedstawiamy wartości sztuczne, oryginalnie wykożystane przez nas do generowania testowego ruchu,
+wartości wyznaczone przez nasz program i finalnie błędy symulacji na podstawie wyznaczonych parametrów.
+
+\begin{table}[H]
+	\centering
+	\caption{Porównanie syntetycznych i wyestymowanych parametrów i błędu dopasowania położenia.}
+	\label{tab:syntetyczne}
+	\begin{tabular}{@{}lccccccccc@{}}
+		\toprule
+		Przypadek        & $\gamma$ & $\hat{\gamma}$ & $\mu$ & $\hat{\mu}$ & $\lambda$ & $\hat{\lambda}$ & $\tau$ & $\hat{\tau}$ & błąd   \\
+		\midrule
+		\texttt{car\_34} & 1.000    & 1.004          & 1.000 & 1.010       & 1.000     & 1.010           & 1.000  & 0.990        & 0.0000 \\
+		\texttt{car\_35} & 0.500    & 0.941          & 0.500 & 0.710       & 1.000     & 1.374           & 0.800  & 0.950        & 0.0859 \\
+		\texttt{car\_36} & 2.000    & 3.589          & 1.000 & 1.866       & 1.200     & 2.137           & 1.500  & 1.498        & 0.0096 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+We wszystkich przypdakach algorytm doskonale dopasował położenia, nie mniej widać, że potrafią występować spore rozbierzności
+pomiędzy wartościami parametrów.
+
+% TODO: dodać obrazki
+% \begin{figure}[H]
+%     \centering
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{car_34_s.png}
+%     \end{minipage}\hfill
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{car_34_v.png}
+%     \end{minipage}
+%     \caption{Porównanie zmierzonych i wyestymowanych przebiegów położenia $x_F(t)$ (po lewej) oraz prędkości $v_F(t)$ (po prawej) dla przypadku \texttt{car\_34}.}
+%     \label{rys:car34}
+% \end{figure}
 
 \subsection{Estymacja rzeczywistych parametrów na podstawie zbioru Zen Traffic Data}
+% TODO: dodać obrazek
+% Dobór parametru wygładzania $p$ na przykładzie danych z pliku \texttt{car\_04.csv} zilustrowano na Rys.~\ref{rys:wygladzanie}. Zastosowanie surowego różniczkowania uwydatniało wysokoczęstotliwościowy szum pomiarowy w przebiegach prędkości i przyśpieszeń, natomiast wartość $p = 0.5$ pozwoliła usunąć zakłócenia bez nadmiernego spłaszczenia manewrów hamowania i przyśpieszania.
+%
+% \begin{figure}[H]
+%     \centering
+%     \wstawWykres{rys_zad3_wygladzanie.png}{Porównanie surowego różniczkowania oraz splajnów dla różnych wartości $p$}
+%     \caption{Wpływ parametru wygładzania $p$ na wyznaczone prędkości i przyśpieszenia na przykładzie pliku \texttt{car\_04.csv}.}
+%     \label{rys:wygladzanie}
+% \end{figure}
+
+Spośród $N_{\text{aut}} = 33$ przeanalizowanych przez nas plików poprawne dopasowania uzyskano dla wszystkich przypadków,
+przy czym największy błąd wystąpił dla auta o numerze $7 $, gdzie
+
+\begin{enumerate}
+	\item błąd bezwzględny, sumaryczny wynosił $6.4709$ m.
+	\item a błąd uśredniony (per krok), wynosił $0.0022$ m.
+\end{enumerate}
+
+Dla całego zestawu danych błąd na krok dla każdej próby przedstawiał się następująco: mediana = $0.001$ m, średnia = $0.001$ m.
+
+Wyniki per auto przedsawiamy w tabeli \ref{tab:zen_wyniki_aut}, natomiast
+zestawienie miar typowych wartości oraz rozrzutu wyestymowanych parametrów
+dla całego zestawu zamieszczamy w tabeli~\ref{tab:zen_estymacje},
+a ich rozkłady zobrazowano na czterech wykresach skrzynkowych na Rys.~\ref{rys:zen_boxy}.
+
+
+
+\begin{table}[H]
+	\centering
+	\caption{Wyniki optymalizacji parametrów modelu dla poszczególnych samochodów.}
+	\label{tab:zen_wyniki_aut}
+	\small
+	\begin{tabular}{@{}lccccccc@{}}
+		\toprule
+		Samochód & $\tau$    & $\mu$ & $\lambda$ & $\gamma$  &
+		błąd     & błąd uśr.                                                   \\
+		\midrule
+		car\_01  & 1.470     & 2.245 & 1.618     & 0.640205  & 1.2413 & 0.0008 \\
+		car\_02  & 0.208     & 1.056 & 0.000     & 0.133794  & 2.3927 & 0.0011 \\
+		car\_03  & 1.150     & 0.000 & 0.862     & 6.145340  & 2.1491 & 0.0009 \\
+		car\_04  & 0.710     & 1.183 & 2.265     & 24.325266 & 1.6448 & 0.0007 \\
+		car\_05  & 0.026     & 0.027 & 0.028     & 0.474843  & 1.9163 & 0.0008 \\
+		car\_06  & 0.210     & 0.759 & 1.636     & 12.301379 & 4.2982 & 0.0016 \\
+		car\_07  & 2.964     & 0.005 & 1.613     & 49.999961 & 6.4709 & 0.0022 \\
+		car\_08  & 0.453     & 0.000 & 1.481     & 36.052306 & 2.1377 & 0.0007 \\
+		car\_09  & 1.230     & 2.335 & 3.490     & 49.999447 & 1.7327 & 0.0006 \\
+		car\_10  & 1.090     & 0.204 & 1.420     & 17.629146 & 1.8365 & 0.0006 \\
+		car\_11  & 0.722     & 0.319 & 1.916     & 49.999998 & 1.8219 & 0.0006 \\
+		car\_12  & 0.210     & 2.491 & 1.208     & 0.336031  & 3.3080 & 0.0011 \\
+		car\_13  & 1.510     & 0.782 & 1.722     & 12.205042 & 1.9467 & 0.0007 \\
+		car\_14  & 1.502     & 0.575 & 1.563     & 12.271244 & 4.5568 & 0.0018 \\
+		car\_15  & 1.010     & 0.000 & 1.249     & 23.022999 & 1.9976 & 0.0007 \\
+		car\_16  & 2.310     & 1.467 & 2.230     & 29.970308 & 3.7782 & 0.0013 \\
+		car\_17  & 2.755     & 0.583 & 0.852     & 1.258492  & 3.3794 & 0.0011 \\
+		car\_18  & 0.110     & 1.282 & 0.617     & 0.904353  & 2.4563 & 0.0009 \\
+		car\_19  & 0.967     & 0.000 & 0.278     & 3.048897  & 2.1759 & 0.0008 \\
+		car\_20  & 1.290     & 0.000 & 0.002     & 0.802740  & 2.6069 & 0.0010 \\
+		car\_21  & 1.478     & 0.000 & 0.846     & 10.000000 & 2.4692 & 0.0010 \\
+		car\_22  & 0.030     & 0.000 & 1.217     & 16.021233 & 1.4743 & 0.0006 \\
+		car\_23  & 0.270     & 0.000 & 1.157     & 19.432537 & 2.9039 & 0.0013 \\
+		car\_24  & 0.170     & 0.000 & 0.197     & 1.230511  & 3.0547 & 0.0014 \\
+		car\_25  & 1.630     & 1.992 & 2.580     & 23.083103 & 3.7938 & 0.0018 \\
+		car\_26  & 1.815     & 0.000 & 1.111     & 10.031250 & 3.6987 & 0.0021 \\
+		car\_27  & 0.979     & 0.000 & 0.557     & 3.000000  & 3.9396 & 0.0024 \\
+		car\_28  & 0.738     & 0.000 & 0.000     & 1.012500  & 1.8683 & 0.0012 \\
+		car\_29  & 0.210     & 0.000 & 0.387     & 0.888491  & 2.0031 & 0.0014 \\
+		car\_30  & 0.023     & 0.000 & 1.429     & 33.989280 & 2.0194 & 0.0015 \\
+		car\_31  & 2.630     & 0.537 & 0.998     & 3.979513  & 1.2788 & 0.0011 \\
+		car\_32  & 1.069     & 0.535 & 0.000     & 0.226234  & 1.0357 & 0.0010 \\
+		car\_33  & 0.750     & 0.771 & 1.782     & 18.932482 & 1.4018 & 0.0006 \\
+		\bottomrule
+	\end{tabular}%
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{Typowe wartości oraz miary rozrzutu parametrów modelu.}
+	\label{tab:zen_estymacje}
+	\begin{tabular}{@{}cccccccc@{}}
+		\toprule
+		Parametr  & Mediana & Średnia & $Q_{0.25}$ & $Q_{0.75}$ & $\mathrm{IQR}$ & $s$    & $[\min,\,\max]$  \\
+		\midrule
+		$\gamma$  & 10.031  & 14.344  & 1.012      & 23.023     & 22.011         & 15.565 & [0.134, 50.000]  \\
+		$\mu$     & 0.204   & 0.580   & 0.000      & 0.782      & 0.782          & 0.771  & [0.000, 2.491]   \\
+		$\lambda$ & 1.208   & 1.161   & 0.557      & 1.618      & 1.061          & 0.831  & [0.000, 3.490]   \\
+		$\tau$    & 0.979   & 1.021   & 0.210      & 1.478      & 1.268          & 0.819  & [0.023, 2.964]   \\
+		$E$       & 2.1491  & 2.5694  & 1.8365     & 3.3080     & 1.4715         & 1.1679 & [1.0357, 6.4709] \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/wykresy-skrzynkowe-zen.png}{Wykrtesy skrzynkowe}
+	\caption{Wykresy skrzynkowe przedstawiające rozrzut i typowe wartości parametrów modelu wyznaczone dla zestawu danych Zen.}
+	\label{rys:zen_boxy}
+\end{figure}
+
+Przykład dopasowania trajektorii położenia i prędkości w zbiorze danych rzeczywistych na przykładzie auta o numerze $4 $
+pokazujemy na Rys.~\ref{rys:przyklad_sym_zen_s} i Rys.~\ref{rys:przyklad_sym_zen_v}.
+
+Model zaskaująco wiernie odwzorowuje zachowanie kierowcy, z małym błędem przewidując położenie -- jednak gorzej radząc sobie z przewidywaniem prędkości.
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/polozenie-car04.png}{Porównanie trajektorii zmierzonej i symulowanej dla wybranego pliku z Zen Traffic Data}
+	\caption{Porównanie zmierzonych i zasymulowanych przebiegów położenia $x_F(t)$ dla auta o numerze $4$.}
+	\label{rys:przyklad_sym_zen_s}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\wstawWykres{./../Matlab/predkosc-car04.png}{Porównanie trajektorii zmierzonej i symulowanej dla wybranego pliku z Zen Traffic Data}
+	\caption{Porównanie zmierzonych i zasymulowanych przebiegów prędkości $v_F(t)$ dla auta o numerze $4$.}
+	\label{rys:przyklad_sym_zen_v}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 \newpage
 \section{Wyniki}
-Podsumowując wyniki otrzymane z trzech eksperymentów:
+Na podstawie przeprowadonych przez nas symulacji i analiz danych rzeczywistych, dochodzimy
+do wniosków ogólnych na temat modelu:
+% TODO:
+\begin{enumerate}
+	\item Model jazdy za liderem \eqref{eq:glowne_rownanie} w ...
+	\item Rozwiązywanie równań różniczkowych z przesunięciem metodą Eulera z stałym krokiem okazało się metodą zupełnie wystarczającą do tego problemu.
+	\item Splines z Curve Fitting Toolbox z wybranym przez nas parametrem $p = 0.9$ w dobry sposób wygładzają szum danych rzeczywsitych.
+	\item Zaimplementowana przez nas metody estymowania parametrów z przeszukiwaniem za pomocą siatki i \texttt{fminsearch} jest skuteczna w dostarczaniu dobrych wyników z małym błędem.
+	\item Model opisywany równaniem \eqref{eq:glowne_rownanie} jest dla badanych danych bardzo skutecznym modelem symulowania autentycznego ruchu drogowego jednego pojazdu jadącego za drugim, nie mniej sam dość spory rozrzut parametrów per konkretny przypadek wskazuje na konieczność każdorazowego estymowania ich wartości per kierowca, auto i warunki (prawdopodbnie na przykład widoczność, typ drogi, wilgotność (a więc droga hamowania) itd.).
+	\item Co istotne, należy zauważyć, że różne zestawy parametrów mogą prowadzić do tej samej symulacji.
+\end{enumerate}
 
-\subsection{Symulacja kolumny pojazdów}
 
-\subsection{Weryfikacja poprawności algorytmu wyznaczania parametrów na danych syntetycznych}
-
-\subsection{Estymacja rzeczywistych parametrów na podstawie zbioru Zen Traffic Data}
 \newpage
 \section{Lista wykorzystywanych źródeł informacji}
 \newpage
@@ -255,6 +436,7 @@ Podsumowując wyniki otrzymane z trzech eksperymentów:
 \section{Listing opracowanego oprogramowania}
 \addcontentsline{toc}{section}{Listing opracowanego oprogramowania}
 
+% TODO: aktualizować programy
 \subsection*{\texttt{analyzeZenDataParamethers.m}}
 \begin{lstlisting}[style=matlabstyle]
 function [] = analyzeZenDataParamethers()

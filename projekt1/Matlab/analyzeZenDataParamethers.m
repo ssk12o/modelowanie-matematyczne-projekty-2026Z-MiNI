@@ -31,6 +31,21 @@ function [] = analyzeZenDataParamethers()
     end
 
     fprintf('\nBłąd na krok dla każdej próby: mediana = %.3f m, średnia = %.3f m\n', median(error_val(ok)), mean(error_val(ok)));
+    
+    tytuly = {'\gamma', '\mu', '\lambda', '\tau'};
+    osie_y = {'\gamma', '\mu', '\lambda', '\tau [s]'};
+
+    figure;
+    for j = 1:4
+        subplot(2, 2, j);
+        boxchart(P(:, j));
+        grid on;
+        xticks([]);                  % ukrywa zbędną jedynkę na osi X
+        ylabel(osie_y{j});
+        title(tytuly{j});
+        set(gca, 'FontSize', 12);    % czytelna czcionka pod sprawozdanie
+    end
+
 end
 
 function q = kwantyl(x, p)

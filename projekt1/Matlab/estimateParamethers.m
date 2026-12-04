@@ -29,9 +29,9 @@ function [gamma, mi, lambda, tau, min_err_per_step, t_estimated, s_estimated, v_
 
     error_func = @(parametry) guarded_errorro(parametry, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval);
 
-    tau_war    = linspace(min(0.2, 0.5 * tau_max), min(2.5, 0.85 * tau_max), 5);
-    mi_war     = linspace(0.0, 2.0, 5);
-    lambda_war = linspace(0.0, 2.5, 5);
+    tau_war    = linspace(min(0.2, 0.5 * tau_max), min(2.5, 0.85 * tau_max), 10);
+    mi_war     = linspace(0.0, 2.0, 10);
+    lambda_war = linspace(0.0, 2.5, 10);
     gamma_war  = [0.05, 0.2, 0.5, 1.0, 3.0, 10.0];
 
     min_est_err = inf;
@@ -71,8 +71,8 @@ function [gamma, mi, lambda, tau, min_err_per_step, t_estimated, s_estimated, v_
     min_err_per_step = min_err / length(tvec);
 
     % % TODO: zakomentować to potem
-    % time = toc;
-    % fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.6f] \t| błąd=%.4f m | bnp=%.04f m| czas %4f\n', numer, tau, mi, lambda, gamma, min_err, min_err / length(tvec), time);
+    time = toc;
+    fprintf('car_%s -> [tau=%.3f, mi=%.3f, lambda=%.3f, gamma=%.6f] \t| błąd=%.4f m | bnp=%.04f m| czas %4f\n', numer, tau, mi, lambda, gamma, min_err, min_err / length(tvec), time);
 end
 
 function err = guarded_errorro(p, tvec, xf_meas, vf_meas, xl, vl, h, tau_max, i_eval)
